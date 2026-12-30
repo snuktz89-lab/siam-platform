@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, Check, ArrowLeft } from "lucide-react";
+import { SupportCoffeeButton } from "@/components/SupportCoffeeButton";
 
 export const metadata: Metadata = {
   title: "ส่งเกมลงสโตร์ — SIAM",
   description:
-    "เปิดรับสมัครเกมอินดี้ไทยและเกม AI-Assisted ช่วง Beta ค่าแรกเข้า 0 บาท ส่วนแบ่ง GP เพียง 10–15%",
+    "เปิดรับสมัครเกมอินดี้ไทยและเกม AI-Assisted ช่วงเปิดตัว ค่าแรกเข้า 0 บาท และ 0% GP นักพัฒนารับเต็ม 100%",
 };
 
 // Replace with your real Google Form URL before launch
@@ -33,7 +34,7 @@ export default function SubmitGamePage() {
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#A1A1AA]">
           ทางเลือกสำหรับนักพัฒนาอิสระและทีมพัฒนาเกม AI-Assisted ในไทย
-          เข้าถึงผู้เล่นไทยได้ทันทีโดยไม่มีค่าแรกเข้า และไม่ต้องถูกหักส่วนแบ่งสูงถึง 30%
+          เข้าถึงผู้เล่นไทยได้ทันทีโดยไม่มีค่าแรกเข้า และไม่หักส่วนแบ่งรายได้ช่วงเปิดตัว
         </p>
 
         {/* Key Numbers */}
@@ -46,10 +47,10 @@ export default function SubmitGamePage() {
           </div>
           <div className="rounded-[2px] bg-[#09090B] p-4">
             <p className="text-2xl font-bold tabular-nums text-[#D4AF37]">
-              10–15% GP
+              0% GP
             </p>
             <p className="mt-1 text-xs text-[#A1A1AA]">
-              นักพัฒนารับรายได้สุทธิ 85–90% ผ่านบัญชีไทย
+              ช่วงเปิดตัว นักพัฒนารับเต็ม 100% ผ่านบัญชีไทย
             </p>
           </div>
           <div className="rounded-[2px] bg-[#09090B] p-4">
@@ -60,8 +61,15 @@ export default function SubmitGamePage() {
           </div>
         </div>
 
-        {/* Google Form CTA */}
-        <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+        {/* Voluntary Coffee Donation Note */}
+        <p className="mt-4 text-xs leading-relaxed text-[#A1A1AA]">
+          ไม่มีข้อผูกมัดใดๆ — หากเกมมียอดขายหรืออยากช่วยแบ่งเบาค่าเซิร์ฟเวอร์และโฮสติ้ง
+          นักพัฒนาสามารถร่วม <span className="text-[#FAFAFA]">&ldquo;เลี้ยงกาแฟทีมพัฒนา&rdquo;</span>{" "}
+          ได้ตามความสมัครใจ
+        </p>
+
+        {/* Google Form CTA + Support Coffee */}
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
           <a
             href={GOOGLE_FORM_URL}
             target="_blank"
@@ -71,6 +79,7 @@ export default function SubmitGamePage() {
             <span>ส่งข้อมูลเกมผ่าน Google Form</span>
             <ExternalLink className="h-4 w-4" />
           </a>
+          <SupportCoffeeButton variant="submit" />
           <span className="text-xs text-[#71717A]">
             ตรวจสอบและติดต่อกลับภายใน 48 ชั่วโมง
           </span>
@@ -107,7 +116,7 @@ export default function SubmitGamePage() {
               {
                 step: "01",
                 title: "ส่งลิงก์ไฟล์และภาพ Key Art ผ่าน Google Form",
-                desc: "ช่วง Beta ใช้ระบบตรวจสอบโดยทีมงานเพื่อลดต้นทุนเซิร์ฟเวอร์และคงค่า GP ต่ำสุด",
+                desc: "ช่วงเปิดตัวใช้ระบบตรวจสอบโดยทีมงานเพื่อลดต้นทุนเซิร์ฟเวอร์และคงนโยบาย 0% GP",
               },
               {
                 step: "02",
@@ -117,7 +126,7 @@ export default function SubmitGamePage() {
               {
                 step: "03",
                 title: "เปิดขายและรับรอบโอนทุกวันที่ 1 และ 16",
-                desc: "สรุปรายงานยอดขายโปร่งใส โอนส่วนแบ่ง 85–90% ตรงเข้าบัญชีนักพัฒนา",
+                desc: "สรุปรายงานยอดขายโปร่งใส โอนรายได้เต็ม 100% ตรงเข้าบัญชีนักพัฒนา",
               },
             ].map((row) => (
               <li key={row.step} className="flex gap-3">

@@ -30,6 +30,9 @@ interface StoreContextValue {
   checkoutGame: Game | null;
   openCheckout: (game: Game) => void;
   closeCheckout: () => void;
+  supportModalOpen: boolean;
+  openSupportModal: () => void;
+  closeSupportModal: () => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
 }
@@ -46,6 +49,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const [activeWebGLGame, setActiveWebGLGame] = useState<Game | null>(null);
   const [checkoutGame, setCheckoutGame] = useState<Game | null>(null);
+  const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -139,6 +143,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCheckoutGame(null);
   }, []);
 
+  const openSupportModal = useCallback(() => {
+    setSupportModalOpen(true);
+  }, []);
+
+  const closeSupportModal = useCallback(() => {
+    setSupportModalOpen(false);
+  }, []);
+
   const value = useMemo<StoreContextValue>(
     () => ({
       user,
@@ -155,6 +167,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       checkoutGame,
       openCheckout,
       closeCheckout,
+      supportModalOpen,
+      openSupportModal,
+      closeSupportModal,
       toastMessage,
       showToast,
     }),
@@ -172,6 +187,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       checkoutGame,
       openCheckout,
       closeCheckout,
+      supportModalOpen,
+      openSupportModal,
+      closeSupportModal,
       toastMessage,
       showToast,
     ]

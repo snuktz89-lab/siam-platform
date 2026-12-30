@@ -399,7 +399,7 @@ export function PromptPayModal() {
                 </div>
 
                 <p className="text-[11px] leading-relaxed text-[#71717A]">
-                  รายได้ 85–90% ส่งตรงถึง {checkoutGame.developer}
+                  ช่วงเปิดตัว 0% GP — รายได้ 100% ส่งตรงถึง {checkoutGame.developer}
                 </p>
               </div>
             </div>

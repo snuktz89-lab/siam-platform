@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SupportCoffeeButton } from "@/components/SupportCoffeeButton";
 
 export function Footer() {
   return (
@@ -18,38 +19,42 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#A1A1AA]">
-              แพลตฟอร์มเกมอินดี้ไทยและเกมยุคใหม่ ทดลองเล่นบนเว็บได้ทันที และสนับสนุนผู้พัฒนาโดยตรงผ่าน PromptPay (GP 10–15%)
+              แพลตฟอร์มเกมอินดี้ไทยและเกมยุคใหม่ ทดลองเล่นบนเว็บได้ทันที และสนับสนุนผู้พัฒนาโดยตรงผ่าน PromptPay (0% GP ช่วงเปิดตัว)
             </p>
           </div>
 
-          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#A1A1AA]">
-            <Link href="/" className="transition-colors hover:text-[#FAFAFA]">
-              สำรวจ
-            </Link>
-            <Link
-              href="/?category=WebGL+Demo"
-              className="transition-colors hover:text-[#FAFAFA]"
-            >
-              เล่นบนเว็บ
-            </Link>
-            <Link
-              href="/?category=Free"
-              className="transition-colors hover:text-[#FAFAFA]"
-            >
-              เกมฟรี
-            </Link>
-            <Link href="/library" className="transition-colors hover:text-[#FAFAFA]">
-              คลังเกม
-            </Link>
-            <Link href="/submit" className="transition-colors hover:text-[#D4AF37]">
-              ส่งเกม
-            </Link>
-          </nav>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#A1A1AA]">
+              <Link href="/" className="transition-colors hover:text-[#FAFAFA]">
+                สำรวจ
+              </Link>
+              <Link
+                href="/?category=WebGL+Demo"
+                className="transition-colors hover:text-[#FAFAFA]"
+              >
+                เล่นบนเว็บ
+              </Link>
+              <Link
+                href="/?category=Free"
+                className="transition-colors hover:text-[#FAFAFA]"
+              >
+                เกมฟรี
+              </Link>
+              <Link href="/library" className="transition-colors hover:text-[#FAFAFA]">
+                คลังเกม
+              </Link>
+              <Link href="/submit" className="transition-colors hover:text-[#D4AF37]">
+                ส่งเกม
+              </Link>
+            </nav>
+
+            <SupportCoffeeButton variant="footer" />
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col items-start justify-between gap-2 border-t border-[#27272A]/80 pt-5 text-[11px] text-[#71717A] sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} SIAM (สยาม). Built for Thai Indie Developers.</p>
-          <p>PromptPay QR • WebGL Ready • DRM-Free</p>
+          <p>0% GP Beta • PromptPay QR • WebGL Ready</p>
         </div>
       </div>
     </footer>

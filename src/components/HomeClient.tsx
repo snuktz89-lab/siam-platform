@@ -355,7 +355,7 @@ export function HomeClient() {
             วางขายเกมอินดี้ของคุณบน <span className="text-[#D4AF37]">SIAM</span> — ค่าแรกเข้า 0 บาท
           </h2>
           <p className="mt-1 text-xs text-[#A1A1AA] sm:text-sm">
-            ค่า GP เพียง 10–15% รองรับ PromptPay และพื้นที่ฝัง WebGL Demo ให้ผู้เล่นลองก่อนซื้อ
+            ช่วงเปิดตัว 0% GP นักพัฒนารับเต็ม 100% รองรับ PromptPay และพื้นที่ฝัง WebGL Demo ให้ผู้เล่นลองก่อนซื้อ
           </p>
         </div>
         <Link

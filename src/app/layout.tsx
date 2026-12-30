@@ -5,6 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { WebGLDemoModal } from "@/components/WebGLDemoModal";
 import { PromptPayModal } from "@/components/PromptPayModal";
+import { SupportModal } from "@/components/SupportModal";
 import "./globals.css";
 
 const prompt = Prompt({
@@ -24,7 +25,7 @@ const notoSansThai = Noto_Sans_Thai({
 export const metadata: Metadata = {
   title: "SIAM (สยาม) — แพลตฟอร์มเกมอินดี้ไทย & AI-Assisted Games",
   description:
-    "SIAM (สยาม) สโตร์เกมอินดี้ฝีมือคนไทย ทดลองเล่น WebGL Demo ได้ทันทีบนเบราว์เซอร์ และสนับสนุนนักพัฒนาไทยโดยตรงผ่าน PromptPay (GP เพียง 10–15%)",
+    "SIAM (สยาม) สโตร์เกมอินดี้ฝีมือคนไทย ทดลองเล่น WebGL Demo ได้ทันทีบนเบราว์เซอร์ และสนับสนุนนักพัฒนาไทยโดยตรงผ่าน PromptPay (0% GP ช่วงเปิดตัว)",
 };
 
 export default function RootLayout({
@@ -41,6 +42,7 @@ export default function RootLayout({
           <Footer />
           <WebGLDemoModal />
           <PromptPayModal />
+          <SupportModal />
         </StoreProvider>
       </body>
     </html>
