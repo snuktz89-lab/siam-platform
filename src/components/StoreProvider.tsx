@@ -8,7 +8,6 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { INITIAL_LIBRARY, MOCK_GAMES } from "@/data/mockGames";
 import {
   addUserLibraryGameInSupabase,
   fetchUserLibraryFromSupabase,
@@ -59,8 +58,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [catalogGames, setCatalogGames] = useState<Game[]>(MOCK_GAMES);
-  const [library, setLibrary] = useState<LibraryEntry[]>(INITIAL_LIBRARY);
+  const [catalogGames, setCatalogGames] = useState<Game[]>([]);
+  const [library, setLibrary] = useState<LibraryEntry[]>([]);
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
@@ -164,10 +163,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setLibrary(parsed);
         }
       } else {
-        setLibrary(INITIAL_LIBRARY);
+        setLibrary([]);
       }
     } catch {
-      setLibrary(INITIAL_LIBRARY);
+      setLibrary([]);
     } finally {
       setHydrated(true);
     }

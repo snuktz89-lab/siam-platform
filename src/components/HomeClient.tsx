@@ -43,9 +43,9 @@ export function HomeClient({ games = MOCK_GAMES }: HomeClientProps) {
 
   const featuredGames = useMemo(() => {
     const featured = games.filter((g) => g.isFeatured);
-    return featured.length > 0 ? featured.slice(0, 4) : games.slice(0, 3);
+    return featured.length > 0 ? featured.slice(0, 4) : games.slice(0, 4);
   }, [games]);
-  const currentHero = featuredGames[heroIndex] ?? games[0];
+  const currentHero = featuredGames[heroIndex] ?? featuredGames[0] ?? games[0];
 
   useEffect(() => {
     if (urlCategory === "Demo" || urlCategory === "Free") {

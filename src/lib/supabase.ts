@@ -301,21 +301,16 @@ export async function fetchApprovedGamesFromSupabase(): Promise<Game[]> {
 }
 
 /**
- * Returns live Supabase `approved` games first (newest on top), followed by
- * built-in showcase games (deduplicated by `slug`).
+ * Returns live Supabase `approved` games (newest on top).
+ * Falls back to built-in showcase games ONLY when Supabase is not configured
+ * or has zero approved games yet. Once real games are approved in Supabase,
+ * fake demo games are completely hidden.
  */
 export async function getMergedApprovedGames(): Promise<Game[]> {
+  if (!supabaseConfig.isConfigured) return MOCK_GAMES;
   const liveGames = await fetchApprovedGamesFromSupabase();
-  if (liveGames.length === 0) return MOCK_GAMES;
-
-  const seenSlugs = new Set(liveGames.map((g) => g.slug));
-  const merged = [...liveGames];
-  for (const mock of MOCK_GAMES) {
-    if (!seenSlugs.has(mock.slug)) {
-      merged.push(mock);
-    }
-  }
-  return merged;
+  if (liveGames.length > 0) return liveGames;
+  return MOCK_GAMES;
 }
 
 export interface SupabaseLibraryOrder {
