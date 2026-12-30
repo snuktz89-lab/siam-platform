@@ -1,83 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X, Coffee, Check } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 
 const PRESET_AMOUNTS = [49, 99, 199] as const;
-
-function SupportPromptPayQR({ seed }: { seed: string }) {
-  const cells = useMemo(() => {
-    const size = 21;
-    let hash = 2166136261;
-    for (let i = 0; i < seed.length; i++) {
-      hash ^= seed.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-
-    const matrix: boolean[][] = [];
-    for (let r = 0; r < size; r++) {
-      const row: boolean[] = [];
-      for (let c = 0; c < size; c++) {
-        const inFinder =
-          (r < 7 && c < 7) ||
-          (r < 7 && c >= size - 7) ||
-          (r >= size - 7 && c < 7);
-
-        if (inFinder) {
-          const lr = r >= size - 7 ? r - (size - 7) : r;
-          const lc = c >= size - 7 ? c - (size - 7) : c;
-          const isOuter = lr === 0 || lr === 6 || lc === 0 || lc === 6;
-          const isInner = lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4;
-          row.push(isOuter || isInner);
-        } else if (r === 6 || c === 6) {
-          row.push((r + c) % 2 === 0);
-        } else {
-          hash ^= (r * 29 + c * 13 + 11) & 0xff;
-          hash = Math.imul(hash, 16777619);
-          row.push((hash >>> 28) % 2 === 0);
-        }
-      }
-      matrix.push(row);
-    }
-    return matrix;
-  }, [seed]);
-
-  return (
-    <div className="mx-auto w-44 overflow-hidden rounded-[2px] bg-white">
-      <div className="flex items-center justify-between bg-[#113566] px-2.5 py-1 text-white">
-        <span className="text-[9px] font-bold tracking-wider">THAI QR</span>
-        <span className="rounded-[2px] bg-[#00A8E8] px-1.5 py-0.5 text-[9px] font-bold">
-          PromptPay
-        </span>
-      </div>
-      <div className="p-2.5">
-        <svg viewBox="0 0 21 21" className="h-36 w-full" shapeRendering="crispEdges">
-          <rect width="21" height="21" fill="#FFFFFF" />
-          {cells.map((row, r) =>
-            row.map((filled, c) =>
-              filled ? (
-                <rect
-                  key={`${r}-${c}`}
-                  x={c}
-                  y={r}
-                  width="1"
-                  height="1"
-                  fill="#09090B"
-                />
-              ) : null
-            )
-          )}
-        </svg>
-      </div>
-      <div className="border-t border-zinc-200 bg-zinc-50 px-2 py-1 text-center">
-        <p className="text-[9px] font-semibold tracking-wider text-zinc-700">
-          SIAM COFFEE FUND (สยาม)
-        </p>
-      </div>
-    </div>
-  );
-}
 
 export function SupportModal() {
   const { supportModalOpen, closeSupportModal, showToast } = useStore();
@@ -162,12 +89,13 @@ export function SupportModal() {
         ) : (
           <div className="p-4 sm:p-5">
             <p className="text-xs leading-relaxed text-[#A1A1AA]">
-              SIAM เปิดให้วางขายเกมฟรีที่ <strong className="text-[#FAFAFA]">0% GP</strong>{" "}
-              ช่วงเปิดตัว หากต้องการร่วมสมทบทุนค่าเซิร์ฟเวอร์และโฮสติ้ง
+              SIAM เปิดให้วางขายเกมฟรีที่{" "}
+              <strong className="text-[#FAFAFA]">0% GP</strong> ช่วงเปิดตัว
+              หากต้องการร่วมสมทบทุนค่าเซิร์ฟเวอร์และโฮสติ้ง
               สามารถเลี้ยงกาแฟทีมพัฒนาได้ตามสะดวก
             </p>
 
-            {/* Amount Selector */}
+            {/* Suggested Amount Selector */}
             <div className="mt-4 grid grid-cols-4 gap-1.5">
               {PRESET_AMOUNTS.map((amt) => {
                 const active = selectedPreset === amt;
@@ -213,17 +141,26 @@ export function SupportModal() {
               </div>
             )}
 
-            {/* QR Area */}
-            <div className="mt-4 rounded-[2px] bg-[#09090B] p-4 text-center">
-              <SupportPromptPayQR seed={`SIAM-COFFEE-${activeAmount}`} />
+            {/* Real Scannable PromptPay QR Card */}
+            <div className="mt-4 rounded-[2px] border border-[#27272A] bg-[#09090B] p-4 text-center">
+              <div className="mx-auto inline-block rounded-[2px] bg-white p-1.5 shadow-lg shadow-black/50">
+                <img
+                  src="/images/siam-support-qr.png"
+                  alt="PromptPay QR Code สำหรับสนับสนุน SIAM"
+                  width={184}
+                  height={184}
+                  className="h-44 w-44 object-contain sm:h-48 sm:w-48"
+                />
+              </div>
+
               <p className="mt-3 text-xs text-[#A1A1AA]">
-                ยอดสนับสนุน{" "}
+                ยอดแนะนำ{" "}
                 <strong className="text-base font-bold tabular-nums text-[#FF5A1F]">
                   ฿{activeAmount.toLocaleString("th-TH")}.00
                 </strong>
               </p>
               <p className="mt-0.5 text-[11px] text-[#71717A]">
-                สแกน PromptPay QR ด้วยแอปธนาคารใดก็ได้ (ไม่ต้องแนบสลิป)
+                สแกน PromptPay QR ด้วยแอปธนาคารใดก็ได้ แล้วกรอกยอดที่ต้องการ (ไม่ต้องแนบสลิป)
               </p>
             </div>
 
