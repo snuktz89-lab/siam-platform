@@ -2,11 +2,11 @@ import type { Game, GameCategory, LibraryEntry, MockUser } from "@/types/game";
 
 export const CATEGORY_FILTERS: { id: GameCategory; label: string }[] = [
   { id: "All", label: "ทั้งหมด" },
-  { id: "WebGL Demo", label: "WebGL Demo" },
+  { id: "WebGL Demo", label: "เกมเล่นบนเว็บ" },
   { id: "Action", label: "Action" },
   { id: "Dark Fantasy", label: "Dark Fantasy" },
   { id: "AI-Assisted", label: "AI-Assisted" },
-  { id: "Free", label: "เกมฟรี" },
+  { id: "Free", label: "เกมเดโม" },
 ];
 
 export const MOCK_USER: MockUser = {

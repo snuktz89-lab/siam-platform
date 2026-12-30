@@ -1,17 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, Menu, X, LogIn, LogOut, User } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 
-export function Navbar() {
+interface NavItem {
+  id: "home" | "webgl" | "demo" | "library" | "submit";
+  href: string;
+  label: string;
+  count?: number;
+}
+
+function NavbarInner() {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, toggleLogin, searchQuery, setSearchQuery, library } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+
+  const categoryParam = searchParams.get("category");
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,18 +32,31 @@ export function Navbar() {
     setMobileMenuOpen(false);
   };
 
-  const navItems = [
-    { href: "/", label: "สำรวจ", matchPath: "/" },
-    { href: "/?category=WebGL+Demo", label: "เล่นบนเว็บ" },
-    { href: "/?category=Free", label: "เกมฟรี" },
-    {
-      href: "/library",
-      label: "คลังเกม",
-      matchPath: "/library",
-      count: library.length,
-    },
-    { href: "/submit", label: "ส่งเกม", matchPath: "/submit" },
+  const navItems: NavItem[] = [
+    { id: "home", href: "/", label: "หน้าแรก" },
+    { id: "webgl", href: "/?category=WebGL+Demo", label: "เกมเล่นบนเว็บ" },
+    { id: "demo", href: "/?category=Demo", label: "เกมเดโม" },
+    { id: "library", href: "/library", label: "คลังเกม", count: library.length },
+    { id: "submit", href: "/submit", label: "ส่งเกม" },
   ];
+
+  const isNavItemActive = (id: NavItem["id"]): boolean => {
+    switch (id) {
+      case "home":
+        return pathname === "/" && !categoryParam;
+      case "webgl":
+        return pathname === "/" && categoryParam === "WebGL Demo";
+      case "demo":
+        return (
+          pathname === "/" &&
+          (categoryParam === "Demo" || categoryParam === "Free")
+        );
+      case "library":
+        return pathname === "/library";
+      case "submit":
+        return pathname === "/submit";
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#27272A] bg-[#09090B]/95 backdrop-blur-md">
@@ -59,10 +82,10 @@ export function Navbar() {
           {/* Desktop Navigation */}
           <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="เมนูหลัก">
             {navItems.map((item) => {
-              const isActive = Boolean(item.matchPath && pathname === item.matchPath);
+              const isActive = isNavItemActive(item.id);
               return (
                 <Link
-                  key={item.href}
+                  key={item.id}
                   href={item.href}
                   className={`relative flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors ${
                     isActive
@@ -72,7 +95,11 @@ export function Navbar() {
                 >
                   <span>{item.label}</span>
                   {typeof item.count === "number" && item.count > 0 && (
-                    <span className="text-[11px] font-semibold tabular-nums text-[#A1A1AA]">
+                    <span
+                      className={`text-[11px] font-semibold tabular-nums ${
+                        isActive ? "text-[#FF5A1F]" : "text-[#A1A1AA]"
+                      }`}
+                    >
                       ({item.count})
                     </span>
                   )}
@@ -237,10 +264,10 @@ export function Navbar() {
 
           <nav className="divide-y divide-[#1C1C20]">
             {navItems.map((item) => {
-              const isActive = Boolean(item.matchPath && pathname === item.matchPath);
+              const isActive = isNavItemActive(item.id);
               return (
                 <Link
-                  key={item.href}
+                  key={item.id}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center justify-between py-2 pl-2.5 pr-1 text-sm font-medium ${
@@ -251,8 +278,12 @@ export function Navbar() {
                 >
                   <span>{item.label}</span>
                   {typeof item.count === "number" && item.count > 0 && (
-                    <span className="text-xs tabular-nums text-[#A1A1AA]">
-                      {item.count}
+                    <span
+                      className={`text-xs tabular-nums ${
+                        isActive ? "text-[#FF5A1F]" : "text-[#A1A1AA]"
+                      }`}
+                    >
+                      ({item.count})
                     </span>
                   )}
                 </Link>
@@ -275,5 +306,33 @@ export function Navbar() {
         </div>
       )}
     </header>
+  );
+}
+
+function NavbarFallback() {
+  return (
+    <header className="sticky top-0 z-50 border-b border-[#27272A] bg-[#09090B]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex shrink-0 items-center gap-2">
+          <img
+            src="/images/siam-mark.png"
+            alt=""
+            aria-hidden="true"
+            className="h-6 w-6 shrink-0 object-contain"
+          />
+          <span className="text-[21px] font-extrabold uppercase tracking-[0.24em] text-[#FF5A1F]">
+            SIAM
+          </span>
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+export function Navbar() {
+  return (
+    <Suspense fallback={<NavbarFallback />}>
+      <NavbarInner />
+    </Suspense>
   );
 }

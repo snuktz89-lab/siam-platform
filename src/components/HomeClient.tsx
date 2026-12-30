@@ -50,7 +50,9 @@ export function HomeClient() {
   const currentHero = featuredGames[heroIndex] ?? MOCK_GAMES[0];
 
   useEffect(() => {
-    if (urlCategory && VALID_CATEGORIES.has(urlCategory)) {
+    if (urlCategory === "Demo" || urlCategory === "Free") {
+      setSelectedCategory("Free");
+    } else if (urlCategory && VALID_CATEGORIES.has(urlCategory)) {
       setSelectedCategory(urlCategory as GameCategory);
     } else if (!urlCategory) {
       setSelectedCategory("All");
@@ -75,6 +77,8 @@ export function HomeClient() {
     setSelectedCategory(category);
     if (category === "All") {
       router.replace("/", { scroll: false });
+    } else if (category === "Free") {
+      router.replace("/?category=Demo", { scroll: false });
     } else {
       router.replace(`/?category=${encodeURIComponent(category)}`, {
         scroll: false,

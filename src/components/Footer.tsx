@@ -26,19 +26,19 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
             <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#A1A1AA]">
               <Link href="/" className="transition-colors hover:text-[#FAFAFA]">
-                สำรวจ
+                หน้าแรก
               </Link>
               <Link
                 href="/?category=WebGL+Demo"
                 className="transition-colors hover:text-[#FAFAFA]"
               >
-                เล่นบนเว็บ
+                เกมเล่นบนเว็บ
               </Link>
               <Link
-                href="/?category=Free"
+                href="/?category=Demo"
                 className="transition-colors hover:text-[#FAFAFA]"
               >
-                เกมฟรี
+                เกมเดโม
               </Link>
               <Link href="/library" className="transition-colors hover:text-[#FAFAFA]">
                 คลังเกม
