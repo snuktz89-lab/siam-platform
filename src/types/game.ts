@@ -10,6 +10,8 @@ export type GameCategory =
 
 export type Platform = "Windows" | "WebGL" | "macOS";
 
+export type OrderStatus = "pending" | "approved" | "rejected";
+
 export interface SystemRequirements {
   os: string;
   processor: string;
@@ -90,12 +92,21 @@ export interface MockUser {
 }
 
 /**
- * Supabase-ready Database schema definition for future integration.
- * Matches tables defined in `supabase/schema.sql`.
+ * Supabase-ready Database schema definition matching `supabase/schema.sql`.
  */
 export interface SupabaseDatabase {
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          id: string;
+          display_name: string;
+          handle: string | null;
+          avatar_url: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+      };
       games: {
         Row: {
           id: string;
@@ -105,8 +116,10 @@ export interface SupabaseDatabase {
           tagline: string;
           description: string;
           developer: string;
+          developer_location: string;
           release_date: string;
           file_size: string;
+          file_key: string; // Private R2 object key (server-side only)
           platforms: Platform[];
           categories: string[];
           badges: GameBadge[];
@@ -116,8 +129,8 @@ export interface SupabaseDatabase {
           banner_image: string;
           has_webgl_demo: boolean;
           webgl_demo_url: string | null;
-          download_url: string | null;
           is_featured: boolean;
+          is_ai_assisted: boolean;
           created_at: string;
         };
       };
@@ -127,30 +140,11 @@ export interface SupabaseDatabase {
           user_id: string;
           game_id: string;
           amount_thb: number;
-          order_ref: string;
           slip_url: string | null;
-          status: "pending_verification" | "verified" | "rejected";
+          status: OrderStatus;
+          order_ref: string;
           created_at: string;
-        };
-      };
-      user_library: {
-        Row: {
-          id: string;
-          user_id: string;
-          game_id: string;
-          order_id: string | null;
-          acquired_at: string;
-        };
-      };
-      reviews: {
-        Row: {
-          id: string;
-          game_id: string;
-          user_id: string;
-          rating: number;
-          recommended: boolean;
-          comment: string;
-          created_at: string;
+          updated_at: string;
         };
       };
     };
