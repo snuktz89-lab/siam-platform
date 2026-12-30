@@ -168,7 +168,44 @@ create policy "Users can update own pending order slip"
   );
 
 -- =============================================================================
--- 5. PRIVATE STORAGE BUCKET FOR PROMPTPAY SLIPS (Optional - run once)
+-- 5. PLAYER FREE-TO-PLAY LIBRARY (WebGL Portal Bookmarks per User)
+-- =============================================================================
+create table if not exists public.user_library (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  game_slug text not null,
+  added_at timestamptz not null default now(),
+  unique (user_id, game_slug)
+);
+
+create index if not exists idx_user_library_user_id
+  on public.user_library (user_id);
+
+alter table public.user_library enable row level security;
+
+drop policy if exists "Users can view own library" on public.user_library;
+create policy "Users can view own library"
+  on public.user_library
+  for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can add games to own library" on public.user_library;
+create policy "Users can add games to own library"
+  on public.user_library
+  for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can remove games from own library" on public.user_library;
+create policy "Users can remove games from own library"
+  on public.user_library
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- =============================================================================
+-- 6. PRIVATE STORAGE BUCKET FOR PROMPTPAY SLIPS (Optional - run once)
 -- =============================================================================
 -- insert into storage.buckets (id, name, public)
 -- values ('payment-slips', 'payment-slips', false)

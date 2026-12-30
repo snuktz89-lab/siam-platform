@@ -52,8 +52,10 @@ export interface Game {
   platforms: Platform[];
   categories: Exclude<GameCategory, "All">[];
   badges: GameBadge[];
-  priceTHB: number; // 0 = Free
+  priceTHB: number; // Retained for future monetization compatibility
   originalPriceTHB?: number;
+  hasInGamePurchases: boolean;
+  inGamePurchaseNote?: string;
   coverImage: string;
   bannerImage: string;
   screenshots: GameScreenshot[];
@@ -75,10 +77,8 @@ export interface Game {
 
 export interface LibraryEntry {
   gameId: string;
-  purchasedAt: string;
-  paymentMethod: "PromptPay" | "Free Claim";
-  orderRef: string;
-  status: "verified" | "pending_verification";
+  gameSlug: string;
+  addedAt: string;
   playtimeHours: number;
 }
 

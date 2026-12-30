@@ -2,16 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Play,
-  ShoppingBag,
-  Check,
-  Monitor,
-  Globe,
-  Download,
-} from "lucide-react";
-import { formatPriceTHB } from "@/data/mockGames";
+import { ArrowLeft, Play, Plus, Check, Monitor, Globe } from "lucide-react";
 import { GameBadgePill } from "@/components/GameBadgePill";
 import { useStore } from "@/components/StoreProvider";
 import type { Game, GameReview } from "@/types/game";
@@ -24,7 +15,6 @@ interface GameDetailClientProps {
 export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) {
   const {
     openWebGLDemo,
-    openCheckout,
     isOwned,
     getLibraryEntry,
     addGameToLibrary,
@@ -44,30 +34,6 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
     id: "cover",
     url: game.bannerImage,
     caption: game.tagline,
-  };
-
-  const discountPercent =
-    game.originalPriceTHB && game.originalPriceTHB > game.priceTHB
-      ? Math.round(
-          ((game.originalPriceTHB - game.priceTHB) / game.originalPriceTHB) * 100
-        )
-      : null;
-
-  const handlePurchaseOrClaim = () => {
-    if (game.priceTHB === 0) {
-      addGameToLibrary(
-        game,
-        "Free Claim",
-        `SI-FREE-${Math.floor(1000 + Math.random() * 9000)}`
-      );
-      showToast(`รับเกมฟรี "${game.title}" เข้าคลังเรียบร้อยแล้ว`);
-    } else {
-      openCheckout(game);
-    }
-  };
-
-  const handleDownloadClick = () => {
-    showToast(`กำลังเริ่มดาวน์โหลดตัวติดตั้ง ${game.title} (${game.fileSize})`);
   };
 
   const handleReviewSubmit = (e: React.FormEvent) => {
@@ -113,7 +79,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
             className="inline-flex items-center gap-1.5 text-xs text-[#A1A1AA] transition-colors hover:text-[#FAFAFA]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>สำรวจ</span>
+            <span>หน้าแรก</span>
           </Link>
 
           <div className="mt-3 flex flex-col justify-between gap-2 md:flex-row md:items-end">
@@ -122,6 +88,14 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                 {game.badges.map((badge) => (
                   <GameBadgePill key={badge} badge={badge} size="sm" />
                 ))}
+                <span className="inline-flex items-center rounded-[2px] bg-[#121215] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#FAFAFA]">
+                  เล่นฟรีบนเว็บ
+                </span>
+                {game.hasInGamePurchases && (
+                  <span className="inline-flex items-center rounded-[2px] bg-[#27272A] px-1.5 py-0.5 text-[10px] font-medium leading-none text-[#D4D4D8]">
+                    มีการซื้อขายในเกม
+                  </span>
+                )}
               </div>
               <h1 className="text-2xl font-bold tracking-tight text-[#FAFAFA] sm:text-3xl">
                 {game.title}
@@ -159,16 +133,14 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                   <p className="text-xs text-[#E4E4E7]">{activeShot.caption}</p>
                 </div>
 
-                {game.hasWebGLDemo && (
-                  <button
-                    type="button"
-                    onClick={() => openWebGLDemo(game)}
-                    className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 py-1.5 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>เล่น Demo</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => openWebGLDemo(game)}
+                  className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 py-1.5 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <span>เล่นเลย (WebGL)</span>
+                </button>
               </div>
 
               {game.screenshots.length > 1 && (
@@ -239,7 +211,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
             <section className="rounded-[2px] bg-[#121215] p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#27272A] pb-3">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#FAFAFA]">
-                  ความต้องการของระบบ
+                  ความต้องการของระบบ (เบราว์เซอร์)
                 </h2>
 
                 <div className="inline-flex gap-1 text-xs font-semibold">
@@ -270,11 +242,11 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
 
               <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-xs sm:grid-cols-2">
                 {[
-                  { label: "OS", value: currentReq.os },
+                  { label: "เบราว์เซอร์ / OS", value: currentReq.os },
                   { label: "CPU", value: currentReq.processor },
                   { label: "RAM", value: currentReq.memory },
                   { label: "GPU", value: currentReq.graphics },
-                  { label: "พื้นที่จัดเก็บ", value: currentReq.storage },
+                  { label: "การติดตั้ง", value: currentReq.storage },
                 ].map((spec) => (
                   <div key={spec.label} className="border-b border-[#27272A]/60 pb-2">
                     <dt className="text-[11px] text-[#A1A1AA]">{spec.label}</dt>
@@ -327,7 +299,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                   rows={2}
                   value={reviewText}
                   onChange={(e) => setReviewText(e.target.value)}
-                  placeholder="แชร์ความเห็นเกี่ยวกับเกมเพลย์ งานภาพ หรือ WebGL Demo..."
+                  placeholder="แชร์ความเห็นเกี่ยวกับเกมเพลย์ งานภาพ หรือความลื่นบนเบราว์เซอร์..."
                   className="w-full resize-none rounded-[2px] border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-[#FAFAFA] placeholder-[#71717A] focus:border-[#52525B] focus:outline-none"
                 />
                 <div className="flex justify-end">
@@ -377,7 +349,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
             </section>
           </div>
 
-          {/* RIGHT COLUMN (4 cols): Sticky Action Box */}
+          {/* RIGHT COLUMN (4 cols): Sticky Play Action Box */}
           <aside className="lg:col-span-4">
             <div className="sticky top-20 space-y-4">
               <div className="rounded-[2px] bg-[#121215] p-4">
@@ -389,83 +361,55 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                   />
                 </div>
 
-                {/* Price */}
-                <div className="mt-4 flex items-baseline justify-between">
-                  <span className="text-xs text-[#A1A1AA]">ราคา</span>
-                  <div className="flex items-center gap-2">
-                    {discountPercent && (
-                      <span className="rounded-[2px] bg-[#FF5A1F] px-1.5 py-0.5 text-xs font-bold text-[#09090B]">
-                        -{discountPercent}%
-                      </span>
-                    )}
-                    {game.originalPriceTHB && (
-                      <span className="text-xs text-[#71717A] line-through">
-                        {formatPriceTHB(game.originalPriceTHB)}
-                      </span>
-                    )}
-                    <span
-                      className={`text-2xl font-bold tabular-nums ${
-                        game.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#FF5A1F]"
-                      }`}
-                    >
-                      {formatPriceTHB(game.priceTHB)}
+                {/* Free-to-Play / In-Game Purchases Status */}
+                <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-[2px] bg-[#09090B] px-2 py-1 text-xs font-bold text-[#FAFAFA]">
+                    เล่นฟรีบนเว็บ
+                  </span>
+                  {game.hasInGamePurchases ? (
+                    <span className="rounded-[2px] bg-[#27272A] px-2 py-1 text-xs font-medium text-[#D4D4D8]">
+                      มีการซื้อขายในเกม
                     </span>
-                  </div>
+                  ) : (
+                    <span className="rounded-[2px] bg-[#27272A]/70 px-2 py-1 text-xs font-medium text-[#A1A1AA]">
+                      ฟรี 100% ไม่มีเติมเงิน
+                    </span>
+                  )}
                 </div>
 
-                {/* Action CTAs */}
+                {game.hasInGamePurchases && game.inGamePurchaseNote && (
+                  <p className="mt-2 text-[11px] leading-relaxed text-[#A1A1AA]">
+                    {game.inGamePurchaseNote}
+                  </p>
+                )}
+
+                {/* Single Primary Play CTA + Secondary Add to Library */}
                 <div className="mt-4 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => openWebGLDemo(game)}
+                    className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#FF5A1F] px-4 py-3 text-sm font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    <span>เข้าเล่นเกม (WebGL)</span>
+                  </button>
+
                   {owned ? (
-                    <>
-                      <div className="flex items-center gap-2 rounded-[2px] bg-[#09090B] px-3 py-2 text-xs font-medium text-[#FAFAFA]">
-                        <Check className="h-3.5 w-3.5 text-[#FF5A1F]" />
-                        <span>
-                          อยู่ในคลังเกมแล้ว
-                          {libraryEntry?.status === "pending_verification"
-                            ? " (รอตรวจสลิป)"
-                            : ""}
-                        </span>
-                      </div>
-                      {game.platforms.includes("Windows") && (
-                        <button
-                          type="button"
-                          onClick={handleDownloadClick}
-                          className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#FF5A1F] px-4 py-2.5 text-xs font-bold text-[#09090B] hover:bg-[#E04810] sm:text-sm"
-                        >
-                          <Download className="h-4 w-4" />
-                          <span>ดาวน์โหลด ({game.fileSize})</span>
-                        </button>
-                      )}
-                      <Link
-                        href="/library"
-                        className="flex w-full items-center justify-center rounded-[2px] bg-[#27272A] px-4 py-2 text-xs font-semibold text-[#FAFAFA] hover:bg-[#3F3F46]"
-                      >
-                        เปิดในคลังเกม
-                      </Link>
-                    </>
+                    <Link
+                      href="/library"
+                      className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#27272A] px-4 py-2.5 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#3F3F46]"
+                    >
+                      <Check className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                      <span>อยู่ในคลังเกมแล้ว · เปิดคลังเกม</span>
+                    </Link>
                   ) : (
                     <button
                       type="button"
-                      onClick={handlePurchaseOrClaim}
-                      className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#FF5A1F] px-4 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:text-sm"
+                      onClick={() => void addGameToLibrary(game)}
+                      className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#27272A] px-4 py-2.5 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#3F3F46]"
                     >
-                      <ShoppingBag className="h-4 w-4" />
-                      <span>
-                        {game.priceTHB === 0
-                          ? "รับเกมฟรีเข้าคลัง"
-                          : `ซื้อด้วย PromptPay (${formatPriceTHB(game.priceTHB)})`}
-                      </span>
-                    </button>
-                  )}
-
-                  {game.hasWebGLDemo && (
-                    <button
-                      type="button"
-                      onClick={() => openWebGLDemo(game)}
-                      className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#27272A] px-4 py-2.5 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#3F3F46] sm:text-sm"
-                    >
-                      <Play className="h-3.5 w-3.5 fill-current text-[#FF5A1F]" />
-                      <span>เล่น Demo บนเว็บ (WebGL)</span>
+                      <Plus className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                      <span>เพิ่มเข้าคลัง</span>
                     </button>
                   )}
                 </div>
@@ -477,26 +421,26 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                     <dd className="font-medium text-[#FAFAFA]">{game.developer}</dd>
                   </div>
                   <div className="flex justify-between py-2">
-                    <dt className="text-[#A1A1AA]">วางจำหน่าย</dt>
+                    <dt className="text-[#A1A1AA]">เปิดให้บริการ</dt>
                     <dd className="text-[#FAFAFA]">{game.releaseDate}</dd>
                   </div>
                   <div className="flex justify-between py-2">
-                    <dt className="text-[#A1A1AA]">ขนาดไฟล์</dt>
-                    <dd className="tabular-nums text-[#FAFAFA]">{game.fileSize}</dd>
+                    <dt className="text-[#A1A1AA]">รูปแบบ</dt>
+                    <dd className="text-[#FAFAFA]">{game.fileSize}</dd>
                   </div>
                   <div className="flex items-center justify-between py-2">
                     <dt className="text-[#A1A1AA]">แพลตฟอร์ม</dt>
                     <dd className="flex items-center gap-2 text-[#FAFAFA]">
+                      {game.platforms.includes("WebGL") && (
+                        <span className="inline-flex items-center gap-1 text-[11px]">
+                          <Globe className="h-3 w-3 text-[#FF5A1F]" />
+                          WebGL
+                        </span>
+                      )}
                       {game.platforms.includes("Windows") && (
                         <span className="inline-flex items-center gap-1 text-[11px]">
                           <Monitor className="h-3 w-3 text-[#A1A1AA]" />
                           Win
-                        </span>
-                      )}
-                      {game.platforms.includes("WebGL") && (
-                        <span className="inline-flex items-center gap-1 text-[11px]">
-                          <Globe className="h-3 w-3 text-[#A1A1AA]" />
-                          WebGL
                         </span>
                       )}
                     </dd>
@@ -508,7 +452,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
               {relatedGames.length > 0 && (
                 <div className="rounded-[2px] bg-[#121215] p-4">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">
-                    เกมอื่นในสโตร์
+                    เกมอื่นบนพอร์ทัล
                   </h3>
                   <div className="mt-3 space-y-2">
                     {relatedGames.map((rel) => (
@@ -529,12 +473,8 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                           <p className="truncate text-[11px] text-[#A1A1AA]">
                             {rel.developer}
                           </p>
-                          <p
-                            className={`mt-0.5 text-xs font-bold tabular-nums ${
-                              rel.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#FF5A1F]"
-                            }`}
-                          >
-                            {formatPriceTHB(rel.priceTHB)}
+                          <p className="mt-0.5 text-[11px] font-semibold text-[#FF5A1F]">
+                            เล่นฟรีบนเว็บ
                           </p>
                         </div>
                       </Link>

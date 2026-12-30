@@ -4,9 +4,9 @@ import { ExternalLink, Check, ArrowLeft, Shield } from "lucide-react";
 import { SupportCoffeeButton } from "@/components/SupportCoffeeButton";
 
 export const metadata: Metadata = {
-  title: "ส่งเกมลงสโตร์ — SIAM",
+  title: "ส่งเกมขึ้นพอร์ทัล — SIAM",
   description:
-    "เปิดรับสมัครเกมอินดี้ไทยและเกม AI-Assisted ช่วงเปิดตัว ค่าแรกเข้า 0 บาท และ 0% GP นักพัฒนารับเต็ม 100%",
+    "เปิดรับเกมอินดี้ไทยและเกม AI-Assisted แบบ WebGL เล่นฟรีบนเว็บ (รองรับ In-Game Purchases) ค่าแรกเข้า 0 บาท และ 0% GP ช่วงเปิดตัว",
 };
 
 const GOOGLE_FORM_URL =
@@ -29,11 +29,12 @@ export default function SubmitGamePage() {
           BETA LAUNCH PROGRAM
         </p>
         <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#FAFAFA] sm:text-3xl">
-          วางขายเกมของคุณบน <span className="text-[#FF5A1F]">SIAM</span>
+          นำเกม WebGL ของคุณขึ้นพอร์ทัล <span className="text-[#FF5A1F]">SIAM</span>
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#A1A1AA]">
-          ทางเลือกสำหรับนักพัฒนาอิสระและทีมพัฒนาเกม AI-Assisted ในไทย
-          เข้าถึงผู้เล่นไทยได้ทันทีโดยไม่มีค่าแรกเข้า และไม่หักส่วนแบ่งรายได้ช่วงเปิดตัว
+          พื้นที่สำหรับนักพัฒนาอิสระและทีมพัฒนาเกม AI-Assisted ในไทย
+          ให้ผู้เล่นกดเข้าเล่นฟรีบนเบราว์เซอร์ได้ทันที รองรับทั้งเกมฟรี 100%
+          และเกมที่มีระบบซื้อขายภายในเกม (In-Game Purchases)
         </p>
 
         {/* Key Numbers */}
@@ -55,7 +56,7 @@ export default function SubmitGamePage() {
           <div className="rounded-[2px] bg-[#09090B] p-4">
             <p className="text-2xl font-bold text-[#FAFAFA]">WebGL</p>
             <p className="mt-1 text-xs text-[#A1A1AA]">
-              รองรับการฝังเดโมเล่นบนเบราว์เซอร์ทันที
+              เล่นฟรีบนเบราว์เซอร์ทันที ไม่ต้องติดตั้ง
             </p>
           </div>
         </div>
@@ -136,12 +137,12 @@ export default function SubmitGamePage() {
               {
                 step: "02",
                 title: "ทดสอบไฟล์และจัดทำหน้าร้านให้ฟรี",
-                desc: "ตรวจสอบความปลอดภัยไฟล์และตั้งค่าหน้าเกมพร้อมปุ่ม PromptPay / WebGL",
+                desc: "ตรวจสอบความปลอดภัยไฟล์และตั้งค่าหน้าเกมพร้อมปุ่มเข้าเล่นผ่าน WebGL",
               },
               {
                 step: "03",
-                title: "เปิดขายและรับรอบโอนทุกวันที่ 1 และ 16",
-                desc: "สรุปรายงานยอดขายโปร่งใส โอนรายได้เต็ม 100% ตรงเข้าบัญชีนักพัฒนา",
+                title: "เปิดให้ผู้เล่นไทยเข้าเล่นฟรีทันที",
+                desc: "ผู้เล่นกดเข้าเล่นและเพิ่มเข้าคลังได้ทันที หากเกมมีระบบซื้อขายในเกม รายได้ 100% เป็นของนักพัฒนา",
               },
             ].map((row) => (
               <li key={row.step} className="flex gap-3">

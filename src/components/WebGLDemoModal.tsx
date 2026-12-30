@@ -5,12 +5,11 @@ import {
   X,
   Maximize2,
   Minimize2,
-  ShoppingBag,
+  Plus,
   Check,
   RotateCcw,
 } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
-import { formatPriceTHB } from "@/data/mockGames";
 
 function buildInteractiveDemoHtml(title: string, accent: string): string {
   const safeTitle = title.replace(/[<>&"']/g, "");
@@ -44,11 +43,11 @@ function buildInteractiveDemoHtml(title: string, accent: string): string {
 </head>
 <body>
 <div class="hud">
-  <div class="pill"><span class="accent">WEBGL DEMO</span><span>${safeTitle}</span></div>
+  <div class="pill"><span class="accent">WEBGL</span><span>${safeTitle}</span></div>
   <div class="pill"><span>SCORE <strong id="score" class="accent">0</strong></span><span>|</span><span id="fps">60 FPS</span></div>
 </div>
 <canvas id="stage"></canvas>
-<div class="hint">เลื่อนเมาส์ หรือใช้ WASD / ปุ่มลูกศร เพื่อควบคุมและเก็บศิลาทองคำ</div>
+<div class="hint">เลื่อนเมาส์ หรือใช้ WASD / ปุ่มลูกศร เพื่อควบคุมและเก็บพลังงาน</div>
 <script>
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
@@ -213,14 +212,8 @@ requestAnimationFrame(tick);
 }
 
 export function WebGLDemoModal() {
-  const {
-    activeWebGLGame,
-    closeWebGLDemo,
-    openCheckout,
-    isOwned,
-    addGameToLibrary,
-    showToast,
-  } = useStore();
+  const { activeWebGLGame, closeWebGLDemo, isOwned, addGameToLibrary } =
+    useStore();
   const [isExpanded, setIsExpanded] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -246,27 +239,12 @@ export function WebGLDemoModal() {
 
   const owned = isOwned(activeWebGLGame.id);
 
-  const handlePrimaryAction = () => {
-    const game = activeWebGLGame;
-    closeWebGLDemo();
-    if (game.priceTHB === 0) {
-      addGameToLibrary(
-        game,
-        "Free Claim",
-        `SI-FREE-${Math.floor(1000 + Math.random() * 9000)}`
-      );
-      showToast(`เพิ่ม "${game.title}" เข้าคลังเรียบร้อยแล้ว`);
-    } else {
-      openCheckout(game);
-    }
-  };
-
   return (
     <div
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-3 backdrop-blur-sm sm:p-5"
       role="dialog"
       aria-modal="true"
-      aria-label={`ทดลองเล่น WebGL Demo: ${activeWebGLGame.title}`}
+      aria-label={`เล่นเกมบนเว็บ: ${activeWebGLGame.title}`}
       onClick={closeWebGLDemo}
     >
       <div
@@ -284,8 +262,13 @@ export function WebGLDemoModal() {
                 {activeWebGLGame.title}
               </h2>
               <span className="rounded-[2px] bg-[#27272A] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FAFAFA]">
-                WebGL Demo
+                เล่นฟรีบนเว็บ
               </span>
+              {activeWebGLGame.hasInGamePurchases && (
+                <span className="hidden rounded-[2px] bg-[#121215] px-1.5 py-0.5 text-[10px] font-medium text-[#A1A1AA] sm:inline-block">
+                  มีการซื้อขายในเกม
+                </span>
+              )}
             </div>
             <p className="truncate text-[11px] text-[#A1A1AA]">
               {activeWebGLGame.developer}
@@ -296,7 +279,7 @@ export function WebGLDemoModal() {
             <button
               type="button"
               onClick={() => setReloadNonce((n) => n + 1)}
-              title="รีโหลด"
+              title="รีโหลดเกม"
               className="rounded-[2px] bg-[#121215] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
             >
               <RotateCcw className="h-4 w-4" />
@@ -332,7 +315,7 @@ export function WebGLDemoModal() {
         >
           <iframe
             key={`${activeWebGLGame.id}-${reloadNonce}`}
-            title={`${activeWebGLGame.title} WebGL Demo`}
+            title={`${activeWebGLGame.title} WebGL`}
             srcDoc={srcDoc}
             sandbox="allow-scripts"
             className="h-full w-full border-0"
@@ -342,7 +325,7 @@ export function WebGLDemoModal() {
         {/* Footer Bar */}
         <div className="flex flex-col items-start justify-between gap-2.5 border-t border-[#27272A] bg-[#09090B] px-4 py-2.5 sm:flex-row sm:items-center">
           <p className="text-[11px] text-[#A1A1AA]">
-            WebGL Iframe Sandbox — พร้อมเชื่อมต่อไฟล์ Unity / Godot WebGL Build
+            WebGL Instant Play — พร้อมเชื่อมต่อไฟล์ Unity / Godot WebGL Build
           </p>
 
           <div className="flex w-full shrink-0 justify-end sm:w-auto">
@@ -354,13 +337,11 @@ export function WebGLDemoModal() {
             ) : (
               <button
                 type="button"
-                onClick={handlePrimaryAction}
+                onClick={() => void addGameToLibrary(activeWebGLGame)}
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-4 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:w-auto"
               >
-                <ShoppingBag className="h-3.5 w-3.5" />
-                {activeWebGLGame.priceTHB === 0
-                  ? "รับเกมฟรีเข้าคลัง"
-                  : `ซื้อตัวเต็ม ${formatPriceTHB(activeWebGLGame.priceTHB)}`}
+                <Plus className="h-3.5 w-3.5" />
+                <span>เพิ่มเข้าคลัง</span>
               </button>
             )}
           </div>

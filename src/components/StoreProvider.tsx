@@ -8,8 +8,14 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { INITIAL_LIBRARY } from "@/data/mockGames";
-import { getBrowserSupabaseClient, mapSupabaseUser } from "@/lib/supabase";
+import { INITIAL_LIBRARY, getGameBySlug } from "@/data/mockGames";
+import {
+  addUserLibraryGameInSupabase,
+  fetchUserLibraryFromSupabase,
+  getBrowserSupabaseClient,
+  mapSupabaseUser,
+  removeUserLibraryGameInSupabase,
+} from "@/lib/supabase";
 import type { AuthUser, Game, LibraryEntry } from "@/types/game";
 
 interface StoreContextValue {
@@ -22,16 +28,15 @@ interface StoreContextValue {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   library: LibraryEntry[];
+  libraryLoading: boolean;
   isOwned: (gameId: string) => boolean;
   getLibraryEntry: (gameId: string) => LibraryEntry | undefined;
-  addGameToLibrary: (
-    game: Game,
-    method: "PromptPay" | "Free Claim",
-    orderRef: string
-  ) => void;
+  addGameToLibrary: (game: Game) => Promise<void>;
+  removeGameFromLibrary: (game: Game) => Promise<void>;
   activeWebGLGame: Game | null;
   openWebGLDemo: (game: Game) => void;
   closeWebGLDemo: () => void;
+  // Retained for future PromptPay checkout reactivation
   checkoutGame: Game | null;
   openCheckout: (game: Game) => void;
   closeCheckout: () => void;
@@ -42,7 +47,7 @@ interface StoreContextValue {
   showToast: (msg: string) => void;
 }
 
-const STORAGE_KEY = "siam_library_v1";
+const STORAGE_KEY = "siam_library_f2p_v1";
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
@@ -53,6 +58,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [library, setLibrary] = useState<LibraryEntry[]>(INITIAL_LIBRARY);
+  const [libraryLoading, setLibraryLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   const [activeWebGLGame, setActiveWebGLGame] = useState<Game | null>(null);
@@ -60,7 +66,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Sync live Supabase Auth session when configured
+  // 1. Sync live Supabase Auth session when configured
   useEffect(() => {
     const supabase = getBrowserSupabaseClient();
     if (!supabase) {
@@ -94,31 +100,71 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Hydrate local demo library
+  // 2. Hydrate library: from Supabase `public.user_library` when signed in, else localStorage
   useEffect(() => {
+    if (authLoading) return;
+
+    if (user) {
+      let cancelled = false;
+      setLibraryLoading(true);
+      fetchUserLibraryFromSupabase()
+        .then((rows) => {
+          if (cancelled) return;
+          const entries: LibraryEntry[] = [];
+          for (const row of rows) {
+            const game = getGameBySlug(row.game_slug);
+            if (!game) continue;
+            entries.push({
+              gameId: game.id,
+              gameSlug: game.slug,
+              addedAt: row.added_at.slice(0, 10),
+              playtimeHours: 0,
+            });
+          }
+          setLibrary(entries);
+        })
+        .catch(() => {
+          // Keep current state on transient error
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setLibraryLoading(false);
+            setHydrated(true);
+          }
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    // Guest fallback: localStorage
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as LibraryEntry[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           setLibrary(parsed);
         }
+      } else {
+        setLibrary(INITIAL_LIBRARY);
       }
     } catch {
-      // Ignore storage read errors in restricted browsers
+      setLibrary(INITIAL_LIBRARY);
     } finally {
       setHydrated(true);
     }
-  }, []);
+  }, [authLoading, user]);
 
+  // Persist guest library changes in localStorage
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || user) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
     } catch {
       // Ignore storage write errors
     }
-  }, [library, hydrated]);
+  }, [library, hydrated, user]);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -158,21 +204,45 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addGameToLibrary = useCallback(
-    (game: Game, method: "PromptPay" | "Free Claim", orderRef: string) => {
-      setLibrary((prev) => {
-        if (prev.some((item) => item.gameId === game.id)) return prev;
-        const newEntry: LibraryEntry = {
-          gameId: game.id,
-          purchasedAt: new Date().toISOString().slice(0, 10),
-          paymentMethod: method,
-          orderRef,
-          status: method === "Free Claim" ? "verified" : "pending_verification",
-          playtimeHours: 0,
-        };
-        return [newEntry, ...prev];
-      });
+    async (game: Game) => {
+      const alreadyIn = library.some((item) => item.gameId === game.id);
+      if (alreadyIn) {
+        setToastMessage(`"${game.title}" อยู่ในคลังเกมของคุณแล้ว`);
+        return;
+      }
+
+      const newEntry: LibraryEntry = {
+        gameId: game.id,
+        gameSlug: game.slug,
+        addedAt: new Date().toISOString().slice(0, 10),
+        playtimeHours: 0,
+      };
+      setLibrary((prev) => [newEntry, ...prev]);
+
+      if (user) {
+        const ok = await addUserLibraryGameInSupabase(user.id, game.slug);
+        if (!ok) {
+          setToastMessage("บันทึกเข้าคลังบนเบราว์เซอร์แล้ว (ซิงก์ Supabase ไม่สำเร็จ)");
+          return;
+        }
+      }
+
+      setToastMessage(`เพิ่ม "${game.title}" เข้าคลังเกมเรียบร้อยแล้ว`);
     },
-    []
+    [library, user]
+  );
+
+  const removeGameFromLibrary = useCallback(
+    async (game: Game) => {
+      setLibrary((prev) => prev.filter((item) => item.gameId !== game.id));
+
+      if (user) {
+        await removeUserLibraryGameInSupabase(user.id, game.slug);
+      }
+
+      setToastMessage(`นำ "${game.title}" ออกจากคลังเกมแล้ว`);
+    },
+    [user]
   );
 
   const openWebGLDemo = useCallback((game: Game) => {
@@ -210,9 +280,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       searchQuery,
       setSearchQuery,
       library,
+      libraryLoading,
       isOwned,
       getLibraryEntry,
       addGameToLibrary,
+      removeGameFromLibrary,
       activeWebGLGame,
       openWebGLDemo,
       closeWebGLDemo,
@@ -234,9 +306,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       signOut,
       searchQuery,
       library,
+      libraryLoading,
       isOwned,
       getLibraryEntry,
       addGameToLibrary,
+      removeGameFromLibrary,
       activeWebGLGame,
       openWebGLDemo,
       closeWebGLDemo,

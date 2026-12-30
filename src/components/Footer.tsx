@@ -19,7 +19,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#A1A1AA]">
-              แพลตฟอร์มเกมอินดี้ไทยและเกมยุคใหม่ ทดลองเล่นบนเว็บได้ทันที และสนับสนุนผู้พัฒนาโดยตรงผ่าน PromptPay (0% GP ช่วงเปิดตัว)
+              เว็บพอร์ทัลรวมเกมอินดี้ไทยและเกม AI-Assisted เล่นฟรีบนเบราว์เซอร์ได้ทันทีผ่าน WebGL (Free-to-Play / In-Game Purchases)
             </p>
           </div>
 
@@ -62,7 +62,7 @@ export function Footer() {
               ข้อตกลงและนโยบายคุ้มครองนักพัฒนา
             </Link>
             <span>•</span>
-            <span>0% GP Beta • PromptPay QR • WebGL Ready</span>
+            <span>WebGL Free-to-Play • 0% GP Beta • Instant Play</span>
           </div>
         </div>
       </div>

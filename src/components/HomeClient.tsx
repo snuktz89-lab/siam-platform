@@ -5,18 +5,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Play,
-  ShoppingBag,
+  Plus,
   ChevronLeft,
   ChevronRight,
   ArrowRight,
   Check,
   SearchX,
 } from "lucide-react";
-import {
-  CATEGORY_FILTERS,
-  MOCK_GAMES,
-  formatPriceTHB,
-} from "@/data/mockGames";
+import { CATEGORY_FILTERS, MOCK_GAMES } from "@/data/mockGames";
 import { GameCard } from "@/components/GameCard";
 import { GameBadgePill } from "@/components/GameBadgePill";
 import { useStore } from "@/components/StoreProvider";
@@ -31,10 +27,8 @@ export function HomeClient() {
     searchQuery,
     setSearchQuery,
     openWebGLDemo,
-    openCheckout,
     isOwned,
     addGameToLibrary,
-    showToast,
   } = useStore();
 
   const urlCategory = searchParams.get("category");
@@ -107,19 +101,6 @@ export function HomeClient() {
 
   const heroOwned = isOwned(currentHero.id);
 
-  const handleHeroBuy = () => {
-    if (currentHero.priceTHB === 0) {
-      addGameToLibrary(
-        currentHero,
-        "Free Claim",
-        `SI-FREE-${Math.floor(1000 + Math.random() * 9000)}`
-      );
-      showToast(`รับเกมฟรี "${currentHero.title}" เข้าคลังเรียบร้อยแล้ว`);
-    } else {
-      openCheckout(currentHero);
-    }
-  };
-
   return (
     <div className="mx-auto max-w-7xl px-4 pb-8 pt-4 sm:px-6 lg:px-8">
       {/* HERO CAROUSEL / FEATURED STAGE */}
@@ -165,10 +146,18 @@ export function HomeClient() {
 
               {/* Bottom Hero Info Overlay */}
               <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6">
-                <div className="mb-2 flex flex-wrap gap-1">
+                <div className="mb-2 flex flex-wrap items-center gap-1.5">
                   {currentHero.badges.map((badge) => (
                     <GameBadgePill key={badge} badge={badge} size="sm" />
                   ))}
+                  <span className="inline-flex items-center rounded-[2px] bg-[#09090B]/88 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#FAFAFA]">
+                    เล่นฟรีบนเว็บ
+                  </span>
+                  {currentHero.hasInGamePurchases && (
+                    <span className="inline-flex items-center rounded-[2px] bg-[#27272A]/90 px-1.5 py-0.5 text-[10px] font-medium leading-none text-[#D4D4D8]">
+                      มีการซื้อขายในเกม
+                    </span>
+                  )}
                 </div>
 
                 <Link href={`/games/${currentHero.slug}`} className="group/title block">
@@ -184,39 +173,33 @@ export function HomeClient() {
                   {currentHero.tagline}
                 </p>
 
-                {/* Primary & Secondary CTAs */}
+                {/* Primary & Secondary CTAs (WebGL Free-to-Play Portal) */}
                 <div className="mt-3.5 flex flex-wrap items-center gap-2 sm:mt-4">
-                  {currentHero.hasWebGLDemo && (
-                    <button
-                      type="button"
-                      onClick={() => openWebGLDemo(currentHero)}
-                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-4 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:px-5 sm:py-2.5 sm:text-sm"
-                    >
-                      <Play className="h-3.5 w-3.5 fill-current" />
-                      <span>เล่น Demo (WebGL)</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => openWebGLDemo(currentHero)}
+                    className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-5 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:px-6 sm:text-sm"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>เล่นเลย (WebGL)</span>
+                  </button>
 
                   {heroOwned ? (
                     <Link
                       href="/library"
-                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#27272A] px-4 py-2 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#3F3F46] sm:px-5 sm:py-2.5 sm:text-sm"
+                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#27272A] px-4 py-2.5 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#3F3F46] sm:text-sm"
                     >
                       <Check className="h-3.5 w-3.5 text-[#FF5A1F]" />
-                      <span>เปิดในคลังเกม</span>
+                      <span>อยู่ในคลังแล้ว</span>
                     </Link>
                   ) : (
                     <button
                       type="button"
-                      onClick={handleHeroBuy}
-                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#121215]/90 px-4 py-2 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#27272A] sm:px-5 sm:py-2.5 sm:text-sm"
+                      onClick={() => void addGameToLibrary(currentHero)}
+                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#121215]/90 px-4 py-2.5 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#27272A] sm:text-sm"
                     >
-                      <ShoppingBag className="h-3.5 w-3.5 text-[#FF5A1F]" />
-                      <span>
-                        {currentHero.priceTHB === 0
-                          ? "รับเกมฟรี"
-                          : `ซื้อเลย ${formatPriceTHB(currentHero.priceTHB)}`}
-                      </span>
+                      <Plus className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                      <span>เพิ่มเข้าคลัง</span>
                     </button>
                   )}
 
@@ -232,7 +215,7 @@ export function HomeClient() {
             </div>
           </div>
 
-          {/* Right Rail: Utilitarian Storefront Switcher (Desktop) */}
+          {/* Right Rail: Utilitarian Portal Switcher (Desktop) */}
           <div className="hidden flex-col gap-2 lg:col-span-3 lg:flex">
             {featuredGames.map((game, idx) => {
               const active = idx === heroIndex;
@@ -243,8 +226,8 @@ export function HomeClient() {
                   onClick={() => setHeroIndex(idx)}
                   className={`group flex flex-1 items-center gap-2.5 rounded-[2px] border-l-2 p-2 text-left transition-colors ${
                     active
-                      ? "border-[#FF5A1F] bg-[#1C1C20]"
-                      : "border-transparent bg-[#121215] hover:bg-[#1A1A1E]"
+                      ? "border-[#FF5A1F] bg-[#18181C]"
+                      : "border-transparent bg-[#121215] hover:bg-[#18181C]"
                   }`}
                 >
                   <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-[2px] bg-[#09090B]">
@@ -265,12 +248,8 @@ export function HomeClient() {
                     <p className="mt-0.5 truncate text-[11px] text-[#A1A1AA]">
                       {game.developer}
                     </p>
-                    <p
-                      className={`mt-1 text-xs font-bold tabular-nums ${
-                        game.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#FF5A1F]"
-                      }`}
-                    >
-                      {formatPriceTHB(game.priceTHB)}
+                    <p className="mt-1 text-[11px] font-semibold text-[#FF5A1F]">
+                      เล่นฟรีบนเว็บ
                     </p>
                   </div>
                 </button>
@@ -356,17 +335,17 @@ export function HomeClient() {
       <section className="mt-10 flex flex-col items-start justify-between gap-4 rounded-[2px] border-l-2 border-[#FF5A1F] bg-[#121215] p-5 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-base font-bold text-[#FAFAFA] sm:text-lg">
-            วางขายเกมอินดี้ของคุณบน <span className="text-[#FF5A1F]">SIAM</span> — ค่าแรกเข้า 0 บาท
+            นำเกม WebGL ของคุณขึ้นพอร์ทัล <span className="text-[#FF5A1F]">SIAM</span> — ฟรีค่าแรกเข้า 0 บาท
           </h2>
           <p className="mt-1 text-xs text-[#A1A1AA] sm:text-sm">
-            ช่วงเปิดตัว 0% GP นักพัฒนารับเต็ม 100% รองรับ PromptPay และพื้นที่ฝัง WebGL Demo ให้ผู้เล่นลองก่อนซื้อ
+            ให้ผู้เล่นไทยกดเข้าเล่นบนเบราว์เซอร์ได้ทันที รองรับเกมฟรี 100% และเกมที่มีการซื้อขายในเกม (0% GP ช่วงเปิดตัว)
           </p>
         </div>
         <Link
           href="/submit"
           className="inline-flex shrink-0 items-center rounded-[2px] bg-[#FF5A1F] px-4 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:text-sm"
         >
-          ส่งเกมลงสโตร์
+          ส่งเกมขึ้นพอร์ทัล
         </Link>
       </section>
     </div>

@@ -83,6 +83,59 @@ export interface SupabaseLibraryOrder {
   } | null;
 }
 
+export interface SupabaseUserLibraryRow {
+  game_slug: string;
+  added_at: string;
+}
+
+/**
+ * Fetches the authenticated user's saved WebGL library slugs from `public.user_library` (RLS enforced).
+ */
+export async function fetchUserLibraryFromSupabase(): Promise<
+  SupabaseUserLibraryRow[]
+> {
+  const client = getBrowserSupabaseClient();
+  if (!client) return [];
+  const { data, error } = await client
+    .from("user_library")
+    .select("game_slug, added_at")
+    .order("added_at", { ascending: false });
+  if (error || !data) return [];
+  return data as SupabaseUserLibraryRow[];
+}
+
+/**
+ * Saves a WebGL game slug into `public.user_library` for the signed-in user.
+ */
+export async function addUserLibraryGameInSupabase(
+  userId: string,
+  gameSlug: string
+): Promise<boolean> {
+  const client = getBrowserSupabaseClient();
+  if (!client) return false;
+  const { error } = await client
+    .from("user_library")
+    .upsert({ user_id: userId, game_slug: gameSlug }, { onConflict: "user_id,game_slug" });
+  return !error;
+}
+
+/**
+ * Removes a WebGL game slug from `public.user_library` for the signed-in user.
+ */
+export async function removeUserLibraryGameInSupabase(
+  userId: string,
+  gameSlug: string
+): Promise<boolean> {
+  const client = getBrowserSupabaseClient();
+  if (!client) return false;
+  const { error } = await client
+    .from("user_library")
+    .delete()
+    .eq("user_id", userId)
+    .eq("game_slug", gameSlug);
+  return !error;
+}
+
 /**
  * Reads an active Supabase Auth access token from the active browser session.
  */

@@ -170,7 +170,7 @@ export function PromptPayModal() {
     setIsSubmitting(true);
 
     window.setTimeout(() => {
-      addGameToLibrary(checkoutGame, "PromptPay", orderRef);
+      void addGameToLibrary(checkoutGame);
       setSubmittedOrderRef(orderRef);
       setIsSubmitting(false);
       showToast(`ส่งสลิปเรียบร้อย เพิ่ม "${checkoutGame.title}" เข้าคลังเกมแล้ว`);
