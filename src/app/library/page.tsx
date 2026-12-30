@@ -66,23 +66,23 @@ export default function LibraryPage() {
         const orders = await fetchApprovedLibraryOrders(token);
         if (cancelled) return;
 
-        const mapped: DisplayLibraryItem[] = orders
-          .filter((order) => order.status === "approved" && order.games)
-          .map((order) => {
-            const g = order.games!;
-            return {
-              gameId: g.id,
-              slug: g.slug,
-              title: g.title,
-              developer: g.developer,
-              coverImage: g.cover_image,
-              fileSize: g.file_size,
-              orderRef: order.order_ref,
-              status: "approved",
-              hasWebGLDemo: g.has_webgl_demo,
-              mockGame: getGameBySlug(g.slug),
-            };
+        const mapped: DisplayLibraryItem[] = [];
+        for (const order of orders) {
+          if (order.status !== "approved" || !order.games) continue;
+          const g = order.games;
+          mapped.push({
+            gameId: g.id,
+            slug: g.slug,
+            title: g.title,
+            developer: g.developer,
+            coverImage: g.cover_image,
+            fileSize: g.file_size,
+            orderRef: order.order_ref,
+            status: "approved",
+            hasWebGLDemo: g.has_webgl_demo,
+            mockGame: getGameBySlug(g.slug),
           });
+        }
 
         setAuthMissing(false);
         setSupabaseItems(mapped);
@@ -103,25 +103,24 @@ export default function LibraryPage() {
     };
   }, [isSupabaseLive]);
 
-  const mockItems: DisplayLibraryItem[] = library
-    .map((entry) => {
-      const game = getGameById(entry.gameId);
-      if (!game) return null;
-      return {
-        gameId: game.id,
-        slug: game.slug,
-        title: game.title,
-        developer: game.developer,
-        coverImage: game.coverImage,
-        fileSize: game.fileSize,
-        orderRef: entry.orderRef,
-        status: entry.status === "verified" ? "approved" : "pending",
-        playtimeHours: entry.playtimeHours,
-        hasWebGLDemo: game.hasWebGLDemo,
-        mockGame: game,
-      } satisfies DisplayLibraryItem;
-    })
-    .filter((item): item is DisplayLibraryItem => item !== null);
+  const mockItems: DisplayLibraryItem[] = [];
+  for (const entry of library) {
+    const game = getGameById(entry.gameId);
+    if (!game) continue;
+    mockItems.push({
+      gameId: game.id,
+      slug: game.slug,
+      title: game.title,
+      developer: game.developer,
+      coverImage: game.coverImage,
+      fileSize: game.fileSize,
+      orderRef: entry.orderRef,
+      status: entry.status === "verified" ? "approved" : "pending",
+      playtimeHours: entry.playtimeHours,
+      hasWebGLDemo: game.hasWebGLDemo,
+      mockGame: game,
+    });
+  }
 
   const items = isSupabaseLive ? supabaseItems : mockItems;
 
