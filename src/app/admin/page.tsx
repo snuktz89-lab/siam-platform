@@ -56,7 +56,8 @@ const EMPTY_FORM: FormState = {
 };
 
 export default function AdminPage() {
-  const { user, authLoading, openAuthModal, showToast } = useStore();
+  const { user, authLoading, openAuthModal, showToast, refreshCatalogGames } =
+    useStore();
   const isAdmin = isAdminEmail(user?.email);
 
   const [games, setGames] = useState<AdminGameRecord[]>([]);
@@ -114,6 +115,7 @@ export default function AdminPage() {
     }
 
     setForm(EMPTY_FORM);
+    void refreshCatalogGames();
   };
 
   const handleEdit = (row: AdminGameRecord) => {
@@ -148,6 +150,7 @@ export default function AdminPage() {
     setGames((prev) =>
       prev.map((g) => (g.id === row.id ? { ...g, status: nextStatus } : g))
     );
+    void refreshCatalogGames();
     showToast(
       nextStatus === "approved"
         ? `อนุมัติและเผยแพร่ "${row.title}" แล้ว`
@@ -173,6 +176,7 @@ export default function AdminPage() {
 
     setGames((prev) => prev.filter((g) => g.id !== row.id));
     if (form.id === row.id) setForm(EMPTY_FORM);
+    void refreshCatalogGames();
     showToast(`ลบเกม "${row.title}" ออกจากฐานข้อมูลแล้ว`);
   };
 

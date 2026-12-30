@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Play,
   Plus,
@@ -25,11 +25,13 @@ interface HomeClientProps {
 }
 
 export function HomeClient({ games = MOCK_GAMES }: HomeClientProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const {
     searchQuery,
     setSearchQuery,
+    activeCategory,
+    setActiveCategory,
+    catalogGames,
     openWebGLDemo,
     isOwned,
     addGameToLibrary,
@@ -38,24 +40,24 @@ export function HomeClient({ games = MOCK_GAMES }: HomeClientProps) {
   const urlCategory = searchParams.get("category");
   const urlQuery = searchParams.get("q");
 
-  const [selectedCategory, setSelectedCategory] = useState<GameCategory>("All");
+  const activeGames = catalogGames.length > 0 ? catalogGames : games;
   const [heroIndex, setHeroIndex] = useState(0);
 
   const featuredGames = useMemo(() => {
-    const featured = games.filter((g) => g.isFeatured);
-    return featured.length > 0 ? featured.slice(0, 4) : games.slice(0, 4);
-  }, [games]);
-  const currentHero = featuredGames[heroIndex] ?? featuredGames[0] ?? games[0];
+    const featured = activeGames.filter((g) => g.isFeatured);
+    return featured.length > 0 ? featured.slice(0, 4) : activeGames.slice(0, 4);
+  }, [activeGames]);
+  const currentHero = featuredGames[heroIndex] ?? featuredGames[0] ?? activeGames[0];
 
   useEffect(() => {
     if (urlCategory === "Demo" || urlCategory === "Free") {
-      setSelectedCategory("Free");
+      setActiveCategory("Free");
     } else if (urlCategory && VALID_CATEGORIES.has(urlCategory)) {
-      setSelectedCategory(urlCategory as GameCategory);
+      setActiveCategory(urlCategory as GameCategory);
     } else if (!urlCategory) {
-      setSelectedCategory("All");
+      setActiveCategory("All");
     }
-  }, [urlCategory]);
+  }, [urlCategory, setActiveCategory]);
 
   useEffect(() => {
     if (urlQuery !== null) {
@@ -72,24 +74,22 @@ export function HomeClient({ games = MOCK_GAMES }: HomeClientProps) {
   }, [featuredGames.length]);
 
   const handleCategoryClick = (category: GameCategory) => {
-    setSelectedCategory(category);
-    if (category === "All") {
-      router.replace("/", { scroll: false });
-    } else if (category === "Free") {
-      router.replace("/?category=Demo", { scroll: false });
-    } else {
-      router.replace(`/?category=${encodeURIComponent(category)}`, {
-        scroll: false,
-      });
-    }
+    setActiveCategory(category);
+    const nextUrl =
+      category === "All"
+        ? "/"
+        : category === "Free"
+          ? "/?category=Demo"
+          : `/?category=${encodeURIComponent(category)}`;
+    window.history.replaceState(null, "", nextUrl);
   };
 
   const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return games.filter((game) => {
+    return activeGames.filter((game) => {
       const matchesCategory =
-        selectedCategory === "All" ||
-        game.categories.includes(selectedCategory);
+        activeCategory === "All" ||
+        game.categories.includes(activeCategory);
 
       const matchesSearch =
         !q ||
@@ -101,7 +101,7 @@ export function HomeClient({ games = MOCK_GAMES }: HomeClientProps) {
 
       return matchesCategory && matchesSearch;
     });
-  }, [games, selectedCategory, searchQuery]);
+  }, [activeGames, activeCategory, searchQuery]);
 
   const heroOwned = isOwned(currentHero.id);
 
@@ -268,13 +268,13 @@ export function HomeClient({ games = MOCK_GAMES }: HomeClientProps) {
         <div className="flex flex-col gap-3 border-b border-[#27272A] pb-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="no-scrollbar flex items-center gap-1 overflow-x-auto">
             {CATEGORY_FILTERS.map((cat) => {
-              const active = selectedCategory === cat.id;
+              const active = activeCategory === cat.id;
               return (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => handleCategoryClick(cat.id)}
-                  className={`shrink-0 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`shrink-0 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors duration-75 ${
                     active
                       ? "bg-[#FF5A1F] text-[#09090B]"
                       : "bg-[#121215] text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-[#FAFAFA]"
@@ -287,7 +287,7 @@ export function HomeClient({ games = MOCK_GAMES }: HomeClientProps) {
           </div>
 
           <p className="shrink-0 text-xs tabular-nums text-[#A1A1AA]">
-            {filteredGames.length} / {games.length} เกม
+            {filteredGames.length} / {activeGames.length} เกม
           </p>
         </div>
 

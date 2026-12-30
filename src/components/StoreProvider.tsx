@@ -16,7 +16,7 @@ import {
   mapSupabaseUser,
   removeUserLibraryGameInSupabase,
 } from "@/lib/supabase";
-import type { AuthUser, Game, LibraryEntry } from "@/types/game";
+import type { AuthUser, Game, GameCategory, LibraryEntry } from "@/types/game";
 
 interface StoreContextValue {
   user: AuthUser | null;
@@ -27,7 +27,10 @@ interface StoreContextValue {
   signOut: () => Promise<void>;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  activeCategory: GameCategory;
+  setActiveCategory: (category: GameCategory) => void;
   catalogGames: Game[];
+  refreshCatalogGames: () => Promise<void>;
   library: LibraryEntry[];
   libraryLoading: boolean;
   isOwned: (gameId: string) => boolean;
@@ -58,6 +61,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState<GameCategory>("All");
   const [catalogGames, setCatalogGames] = useState<Game[]>([]);
   const [library, setLibrary] = useState<LibraryEntry[]>([]);
   const [libraryLoading, setLibraryLoading] = useState(false);
@@ -102,20 +106,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Load live approved games from Supabase so /library resolves both Sheet-approved & showcase games
-  useEffect(() => {
-    let active = true;
-    getMergedApprovedGames()
-      .then((merged) => {
-        if (active) setCatalogGames(merged);
-      })
-      .catch(() => {
-        // Keep MOCK_GAMES fallback
-      });
-    return () => {
-      active = false;
-    };
+  const refreshCatalogGames = useCallback(async () => {
+    try {
+      const merged = await getMergedApprovedGames();
+      setCatalogGames(merged);
+    } catch {
+      // Keep current catalogGames on transient error
+    }
   }, []);
+
+  // Load live approved games from Supabase so / and /library stay fresh immediately
+  useEffect(() => {
+    void refreshCatalogGames();
+  }, [refreshCatalogGames]);
 
   // 2. Hydrate library: from Supabase `public.user_library` when signed in, else localStorage
   useEffect(() => {
@@ -301,7 +304,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       signOut,
       searchQuery,
       setSearchQuery,
+      activeCategory,
+      setActiveCategory,
       catalogGames,
+      refreshCatalogGames,
       library,
       libraryLoading,
       isOwned,
@@ -328,7 +334,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       closeAuthModal,
       signOut,
       searchQuery,
+      activeCategory,
       catalogGames,
+      refreshCatalogGames,
       library,
       libraryLoading,
       isOwned,

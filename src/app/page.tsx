@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import { HomeClient } from "@/components/HomeClient";
 import { getMergedApprovedGames } from "@/lib/supabase";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 15;
 
 export default async function HomePage() {
   const games = await getMergedApprovedGames();

@@ -1,16 +1,18 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, Menu, X, LogIn, LogOut, Shield } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { isAdminEmail } from "@/lib/admin";
+import type { GameCategory } from "@/types/game";
 
 interface NavItem {
   id: "home" | "webgl" | "demo" | "library" | "submit";
   href: string;
   label: string;
+  category?: GameCategory;
   count?: number;
 }
 
@@ -18,12 +20,38 @@ function NavbarInner() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, openAuthModal, signOut, searchQuery, setSearchQuery, library } =
-    useStore();
+  const {
+    user,
+    openAuthModal,
+    signOut,
+    searchQuery,
+    setSearchQuery,
+    activeCategory,
+    setActiveCategory,
+    library,
+  } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [pendingNavId, setPendingNavId] = useState<NavItem["id"] | null>(null);
 
   const categoryParam = searchParams.get("category");
+
+  // Clear optimistic pending indicator once navigation completes
+  useEffect(() => {
+    setPendingNavId(null);
+  }, [pathname, categoryParam]);
+
+  // Keep activeCategory synced when arriving via URL / browser back-forward
+  useEffect(() => {
+    if (pathname !== "/") return;
+    if (categoryParam === "WebGL Demo") {
+      setActiveCategory("WebGL Demo");
+    } else if (categoryParam === "Demo" || categoryParam === "Free") {
+      setActiveCategory("Free");
+    } else if (!categoryParam) {
+      setActiveCategory("All");
+    }
+  }, [pathname, categoryParam, setActiveCategory]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,24 +63,63 @@ function NavbarInner() {
   };
 
   const navItems: NavItem[] = [
-    { id: "home", href: "/", label: "หน้าแรก" },
-    { id: "webgl", href: "/?category=WebGL+Demo", label: "เกมเล่นบนเว็บ" },
-    { id: "demo", href: "/?category=Demo", label: "เกมเดโม" },
+    { id: "home", href: "/", label: "หน้าแรก", category: "All" },
+    {
+      id: "webgl",
+      href: "/?category=WebGL+Demo",
+      label: "เกมเล่นบนเว็บ",
+      category: "WebGL Demo",
+    },
+    {
+      id: "demo",
+      href: "/?category=Demo",
+      label: "เกมเดโม",
+      category: "Free",
+    },
     { id: "library", href: "/library", label: "คลังเกม", count: library.length },
     { id: "submit", href: "/submit", label: "ส่งเกม" },
   ];
 
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    item: NavItem
+  ) => {
+    setMobileMenuOpen(false);
+
+    // Same-page Home tab switch: 0ms instant React state + silent URL update (no server round-trip)
+    if (item.category && pathname === "/") {
+      e.preventDefault();
+      setPendingNavId(null);
+      setActiveCategory(item.category);
+      window.history.replaceState(null, "", item.href);
+      return;
+    }
+
+    // Same-page non-category tab (e.g., already on /library or /submit): no-op
+    if (!item.category && pathname === item.href) {
+      e.preventDefault();
+      setPendingNavId(null);
+      return;
+    }
+
+    // Cross-route switch: snap active underline immediately on mouse click (0ms optimistic feedback)
+    setPendingNavId(item.id);
+    if (item.category) {
+      setActiveCategory(item.category);
+    }
+  };
+
   const isNavItemActive = (id: NavItem["id"]): boolean => {
+    if (pendingNavId) {
+      return pendingNavId === id;
+    }
     switch (id) {
       case "home":
-        return pathname === "/" && !categoryParam;
+        return pathname === "/" && activeCategory === "All";
       case "webgl":
-        return pathname === "/" && categoryParam === "WebGL Demo";
+        return pathname === "/" && activeCategory === "WebGL Demo";
       case "demo":
-        return (
-          pathname === "/" &&
-          (categoryParam === "Demo" || categoryParam === "Free")
-        );
+        return pathname === "/" && activeCategory === "Free";
       case "library":
         return pathname === "/library";
       case "submit":
@@ -67,7 +134,18 @@ function NavbarInner() {
         <div className="flex h-full items-center gap-7">
           <Link
             href="/"
-            onClick={() => setSearchQuery("")}
+            onClick={(e) => {
+              setSearchQuery("");
+              if (pathname === "/") {
+                e.preventDefault();
+                setPendingNavId(null);
+                setActiveCategory("All");
+                window.history.replaceState(null, "", "/");
+              } else {
+                setPendingNavId("home");
+                setActiveCategory("All");
+              }
+            }}
             className="group flex shrink-0 items-center gap-2"
           >
             <img
@@ -89,7 +167,9 @@ function NavbarInner() {
                 <Link
                   key={item.id}
                   href={item.href}
-                  className={`relative flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors ${
+                  prefetch={true}
+                  onClick={(e) => handleNavClick(e, item)}
+                  className={`relative flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors duration-75 ${
                     isActive
                       ? "text-[#FAFAFA]"
                       : "text-[#A1A1AA] hover:text-[#FAFAFA]"
@@ -278,7 +358,8 @@ function NavbarInner() {
                 <Link
                   key={item.id}
                   href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
+                  prefetch={true}
+                  onClick={(e) => handleNavClick(e, item)}
                   className={`flex items-center justify-between py-2 pl-2.5 pr-1 text-sm font-medium ${
                     isActive
                       ? "border-l-2 border-[#FF5A1F] text-[#FAFAFA]"
