@@ -184,9 +184,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-[90] flex items-center gap-3 rounded-xl border border-[#D4AF37]/40 bg-[#141821]/95 px-4 py-3 text-sm text-[#F8FAFC] shadow-2xl shadow-black/70 backdrop-blur-md"
+          className="fixed bottom-4 right-4 z-[90] flex items-center gap-2.5 rounded-[2px] border-l-2 border-[#D4AF37] bg-[#141416] px-4 py-2.5 text-sm text-[#FAFAFA] shadow-2xl shadow-black/80"
         >
-          <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
           <span>{toastMessage}</span>
         </div>
       )}

@@ -3,21 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Search,
-  Gamepad2,
-  Library,
-  Upload,
-  Menu,
-  X,
-  LogIn,
-  LogOut,
-  User,
-  Sparkles,
-  Globe,
-  Gift,
-  Compass,
-} from "lucide-react";
+import { Search, Menu, X, LogIn, LogOut, User } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 
 export function Navbar() {
@@ -37,93 +23,53 @@ export function Navbar() {
   };
 
   const navItems = [
-    { href: "/", label: "สำรวจ", sublabel: "Discover", icon: Compass },
-    {
-      href: "/?category=WebGL+Demo",
-      label: "WebGL Demos",
-      sublabel: "เล่นบนเว็บ",
-      icon: Globe,
-    },
-    {
-      href: "/?category=Free",
-      label: "เกมฟรี",
-      sublabel: "Free Games",
-      icon: Gift,
-    },
+    { href: "/", label: "สำรวจ", matchPath: "/" },
+    { href: "/?category=WebGL+Demo", label: "เล่นบนเว็บ" },
+    { href: "/?category=Free", label: "เกมฟรี" },
     {
       href: "/library",
       label: "คลังเกม",
-      sublabel: "Library",
-      icon: Library,
-      badge: library.length,
+      matchPath: "/library",
+      count: library.length,
     },
+    { href: "/submit", label: "ส่งเกม", matchPath: "/submit" },
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#232A38] bg-[#0B0D12]/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Left: Brand Logo */}
-        <div className="flex items-center gap-6 lg:gap-8">
+    <header className="sticky top-0 z-50 border-b border-[#27272A] bg-[#09090B]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Left: Heavy Minimal Wordmark + Primary Nav */}
+        <div className="flex h-full items-center gap-7">
           <Link
             href="/"
             onClick={() => setSearchQuery("")}
-            className="group flex items-center gap-2.5 shrink-0"
+            className="shrink-0 text-[22px] font-extrabold uppercase tracking-[0.26em] text-[#D4AF37] transition-colors hover:text-[#E5C158]"
           >
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#D4AF37]/60 bg-gradient-to-br from-[#D4AF37]/20 via-[#141821] to-[#0B0D12] shadow-inner transition-all duration-200 group-hover:border-[#D4AF37] group-hover:shadow-[0_0_20px_rgba(212,175,55,0.35)]">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                className="h-5 w-5 text-[#D4AF37]"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 2L14.8 8.2L21 10.5L15.8 14.5L17.2 21L12 17.5L6.8 21L8.2 14.5L3 10.5L9.2 8.2L12 2Z"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinejoin="round"
-                />
-                <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-              </svg>
-            </div>
-            <div className="flex flex-col leading-none">
-              <div className="flex items-center gap-2">
-                <span className="text-xl font-extrabold tracking-[0.24em] text-[#D4AF37] transition-colors group-hover:text-[#E5C158] sm:text-[22px]">
-                  SIAM
-                </span>
-                <span className="hidden rounded border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-widest text-[#D4AF37]/90 sm:inline-block">
-                  BETA
-                </span>
-              </div>
-              <span className="mt-0.5 hidden text-[10px] tracking-[0.12em] text-[#94A3B8] sm:block">
-                สยาม • Thai Game Storefront
-              </span>
-            </div>
+            SIAM
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="หลัก">
+          <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="เมนูหลัก">
             {navItems.map((item) => {
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : item.href === "/library"
-                    ? pathname === "/library"
-                    : false;
+              const isActive = Boolean(item.matchPath && pathname === item.matchPath);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  className={`relative flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-[#141821] text-[#D4AF37]"
-                      : "text-[#94A3B8] hover:bg-[#141821]/70 hover:text-[#F8FAFC]"
+                      ? "text-[#FAFAFA]"
+                      : "text-[#A1A1AA] hover:text-[#FAFAFA]"
                   }`}
                 >
                   <span>{item.label}</span>
-                  {typeof item.badge === "number" && item.badge > 0 && (
-                    <span className="rounded-full bg-[#D4AF37]/15 px-1.5 py-0.5 text-[11px] font-semibold text-[#D4AF37]">
-                      {item.badge}
+                  {typeof item.count === "number" && item.count > 0 && (
+                    <span className="text-[11px] font-semibold tabular-nums text-[#A1A1AA]">
+                      ({item.count})
                     </span>
+                  )}
+                  {isActive && (
+                    <span className="absolute inset-x-2 bottom-0 h-[2px] bg-[#D4AF37]" />
                   )}
                 </Link>
               );
@@ -131,60 +77,47 @@ export function Navbar() {
           </nav>
         </div>
 
-        {/* Center/Right: Search + Dev Submit + Profile */}
-        <div className="flex flex-1 items-center justify-end gap-3">
+        {/* Right: Search + Profile */}
+        <div className="flex flex-1 items-center justify-end gap-2.5">
           {/* Desktop Search Bar */}
           <form
             onSubmit={handleSearchSubmit}
-            className="relative hidden w-full max-w-xs md:block lg:max-w-sm"
+            className="relative hidden w-full max-w-[260px] md:block lg:max-w-[280px]"
           >
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A1A1AA]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ค้นหาเกมไทย, แนวเกม, สตูดิโอ..."
+              placeholder="ค้นหาเกม, สตูดิโอ..."
               aria-label="ค้นหาเกม"
-              className="h-9 w-full rounded-lg border border-[#232A38] bg-[#141821] pl-9 pr-8 text-sm text-[#F8FAFC] placeholder-[#94A3B8]/80 transition-all focus:border-[#D4AF37]/70 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20"
+              className="h-8 w-full rounded-[2px] border border-[#27272A] bg-[#141416] pl-8 pr-7 text-xs text-[#FAFAFA] placeholder-[#A1A1AA]/75 transition-colors focus:border-[#52525B] focus:bg-[#18181B] focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="ล้างคำค้นหา"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F8FAFC]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#A1A1AA] hover:text-[#FAFAFA]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </form>
 
-          {/* Developer Submit CTA */}
-          <Link
-            href="/submit"
-            className={`hidden items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors xl:inline-flex ${
-              pathname === "/submit"
-                ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]"
-                : "border-[#232A38] bg-[#141821] text-[#94A3B8] hover:border-[#D4AF37]/50 hover:text-[#F8FAFC]"
-            }`}
-          >
-            <Upload className="h-3.5 w-3.5 text-[#D4AF37]" />
-            ส่งเกมลงสโตร์
-          </Link>
-
-          {/* Mock Login / Profile Button */}
+          {/* Mock Profile / Login */}
           <div className="relative">
             {user.isLoggedIn ? (
               <>
                 <button
                   type="button"
                   onClick={() => setProfileMenuOpen((v) => !v)}
-                  className="flex items-center gap-2 rounded-lg border border-[#232A38] bg-[#141821] py-1 pl-1.5 pr-3 text-sm font-medium text-[#F8FAFC] transition-colors hover:border-[#D4AF37]/50"
+                  className="flex h-8 items-center gap-2 rounded-[2px] bg-[#141416] px-2 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#1F1F23]"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-[#D4AF37] to-[#A68320] text-xs font-bold text-[#0B0D12]">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#27272A] text-[10px] font-bold text-[#FAFAFA]">
                     {user.avatarInitials}
                   </span>
-                  <span className="hidden max-w-[100px] truncate sm:inline">
+                  <span className="hidden max-w-[96px] truncate sm:inline">
                     {user.displayName.split(" ")[0]}
                   </span>
                 </button>
@@ -195,51 +128,41 @@ export function Navbar() {
                       className="fixed inset-0 z-40"
                       onClick={() => setProfileMenuOpen(false)}
                     />
-                    <div className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-[#232A38] bg-[#141821] p-2 shadow-2xl shadow-black/80">
-                      <div className="border-b border-[#232A38] px-3 py-2.5">
-                        <p className="text-sm font-semibold text-[#F8FAFC]">
+                    <div className="absolute right-0 z-50 mt-1.5 w-52 rounded-[2px] border border-[#27272A] bg-[#141416] py-1 shadow-2xl shadow-black/90">
+                      <div className="border-b border-[#27272A] px-3 py-2">
+                        <p className="text-xs font-semibold text-[#FAFAFA]">
                           {user.displayName}
                         </p>
-                        <p className="text-xs text-[#94A3B8]">{user.handle}</p>
-                        <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-[#D4AF37]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#D4AF37]">
-                          <Sparkles className="h-2.5 w-2.5" />
-                          Mock Profile (Supabase Ready)
+                        <p className="text-[11px] text-[#A1A1AA]">{user.handle}</p>
+                      </div>
+                      <Link
+                        href="/library"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center justify-between px-3 py-2 text-xs text-[#FAFAFA] hover:bg-[#1F1F23]"
+                      >
+                        <span>คลังเกม</span>
+                        <span className="tabular-nums text-[#A1A1AA]">
+                          {library.length}
                         </span>
-                      </div>
-                      <div className="mt-1.5 space-y-1">
-                        <Link
-                          href="/library"
-                          onClick={() => setProfileMenuOpen(false)}
-                          className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-[#F8FAFC] transition-colors hover:bg-[#1E2533]"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Library className="h-4 w-4 text-[#D4AF37]" />
-                            คลังเกมของฉัน
-                          </span>
-                          <span className="rounded bg-[#0B0D12] px-1.5 py-0.5 text-xs text-[#D4AF37]">
-                            {library.length}
-                          </span>
-                        </Link>
-                        <Link
-                          href="/submit"
-                          onClick={() => setProfileMenuOpen(false)}
-                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#F8FAFC] transition-colors hover:bg-[#1E2533]"
-                        >
-                          <Gamepad2 className="h-4 w-4 text-[#94A3B8]" />
-                          สำหรับนักพัฒนา (ส่งเกม)
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            toggleLogin();
-                            setProfileMenuOpen(false);
-                          }}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-rose-400 transition-colors hover:bg-rose-500/10"
-                        >
-                          <LogOut className="h-4 w-4" />
-                          ออกจากระบบ
-                        </button>
-                      </div>
+                      </Link>
+                      <Link
+                        href="/submit"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="block px-3 py-2 text-xs text-[#FAFAFA] hover:bg-[#1F1F23]"
+                      >
+                        ส่งเกม
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toggleLogin();
+                          setProfileMenuOpen(false);
+                        }}
+                        className="flex w-full items-center gap-2 border-t border-[#27272A] px-3 py-2 text-left text-xs text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-rose-400"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        ออกจากระบบ
+                      </button>
                     </div>
                   </>
                 )}
@@ -248,9 +171,9 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={toggleLogin}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-sm font-semibold text-[#0B0D12] transition-colors hover:bg-[#E5C158]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[2px] bg-[#D4AF37] px-3 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E5C158]"
               >
-                <LogIn className="h-4 w-4" />
+                <LogIn className="h-3.5 w-3.5" />
                 <span>เข้าสู่ระบบ</span>
               </button>
             )}
@@ -261,71 +184,61 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="เปิดเมนูนำทาง"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#232A38] bg-[#141821] text-[#F8FAFC] lg:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] bg-[#141416] text-[#FAFAFA] hover:bg-[#1F1F23] lg:hidden"
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Compact Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="border-t border-[#232A38] bg-[#0B0D12] px-4 pb-5 pt-4 lg:hidden">
-          <form onSubmit={handleSearchSubmit} className="relative mb-4">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+        <div className="border-t border-[#27272A] bg-[#09090B] px-4 py-3 lg:hidden">
+          <form onSubmit={handleSearchSubmit} className="relative mb-2.5">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A1A1AA]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ค้นหาเกมไทย, แนวเกม, สตูดิโอ..."
-              className="h-10 w-full rounded-lg border border-[#232A38] bg-[#141821] pl-9 pr-3 text-sm text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#D4AF37] focus:outline-none"
+              placeholder="ค้นหาเกม, สตูดิโอ..."
+              className="h-8 w-full rounded-[2px] border border-[#27272A] bg-[#141416] pl-8 pr-3 text-xs text-[#FAFAFA] placeholder-[#A1A1AA] focus:border-[#52525B] focus:outline-none"
             />
           </form>
 
-          <nav className="space-y-1">
+          <nav className="divide-y divide-[#1C1C20]">
             {navItems.map((item) => {
-              const Icon = item.icon;
+              const isActive = Boolean(item.matchPath && pathname === item.matchPath);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#F8FAFC] hover:bg-[#141821]"
+                  className={`flex items-center justify-between py-2 pl-2.5 pr-1 text-sm font-medium ${
+                    isActive
+                      ? "border-l-2 border-[#D4AF37] text-[#FAFAFA]"
+                      : "border-l-2 border-transparent text-[#A1A1AA] hover:text-[#FAFAFA]"
+                  }`}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className="h-4 w-4 text-[#D4AF37]" />
-                    <span>{item.label}</span>
-                    <span className="text-xs text-[#94A3B8]">{item.sublabel}</span>
-                  </span>
-                  {typeof item.badge === "number" && item.badge > 0 && (
-                    <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-xs font-semibold text-[#D4AF37]">
-                      {item.badge}
+                  <span>{item.label}</span>
+                  {typeof item.count === "number" && item.count > 0 && (
+                    <span className="text-xs tabular-nums text-[#A1A1AA]">
+                      {item.count}
                     </span>
                   )}
                 </Link>
               );
             })}
-            <Link
-              href="/submit"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-[#D4AF37] hover:bg-[#141821]"
-            >
-              <Upload className="h-4 w-4" />
-              <span>ส่งเกมลงสโตร์ (0 บาท Beta)</span>
-            </Link>
             <button
               type="button"
               onClick={() => {
                 toggleLogin();
                 setMobileMenuOpen(false);
               }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-[#94A3B8] hover:bg-[#141821] hover:text-[#F8FAFC]"
+              className="flex w-full items-center gap-2 py-2 pl-2.5 text-left text-xs text-[#A1A1AA] hover:text-[#FAFAFA]"
             >
-              <User className="h-4 w-4" />
+              <User className="h-3.5 w-3.5" />
               <span>
-                {user.isLoggedIn
-                  ? `ออกจากระบบ (${user.handle})`
-                  : "เข้าสู่ระบบ (Mock Profile)"}
+                {user.isLoggedIn ? `ออกจากระบบ (${user.handle})` : "เข้าสู่ระบบ"}
               </span>
             </button>
           </nav>

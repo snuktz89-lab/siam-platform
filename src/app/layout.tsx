@@ -9,7 +9,7 @@ import "./globals.css";
 
 const prompt = Prompt({
   subsets: ["thai", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-prompt",
   display: "swap",
 });
@@ -34,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th" className={`${prompt.variable} ${notoSansThai.variable} dark`}>
-      <body className="flex min-h-screen flex-col bg-[#0B0D12] text-[#F8FAFC] antialiased selection:bg-[#D4AF37]/30 selection:text-[#F8FAFC]">
+      <body className="flex min-h-screen flex-col bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-[#D4AF37]/30 selection:text-[#FAFAFA]">
         <StoreProvider>
           <Navbar />
           <main className="flex-1">{children}</main>

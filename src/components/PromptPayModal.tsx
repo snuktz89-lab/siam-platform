@@ -5,22 +5,14 @@ import Link from "next/link";
 import {
   X,
   UploadCloud,
-  CheckCircle2,
-  Copy,
   Check,
-  ShieldCheck,
+  Copy,
   FileImage,
   Trash2,
-  Library,
-  Sparkles,
 } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { formatPriceTHB } from "@/data/mockGames";
 
-/**
- * Deterministic crisp SVG QR visual placeholder styled like a Thai PromptPay QR.
- * Replace with a real EMVCo PromptPay payload generator (e.g., `promptpay-qr`) in production.
- */
 function MockPromptPayQR({ seed }: { seed: string }) {
   const cells = useMemo(() => {
     const size = 21;
@@ -59,16 +51,15 @@ function MockPromptPayQR({ seed }: { seed: string }) {
   }, [seed]);
 
   return (
-    <div className="mx-auto w-52 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-      {/* Thai QR PromptPay Header Strip */}
-      <div className="flex items-center justify-between bg-[#113566] px-3 py-1.5 text-white">
-        <span className="text-[10px] font-bold tracking-wider">THAI QR PAYMENT</span>
-        <span className="rounded bg-[#00A8E8] px-1.5 py-0.5 text-[9px] font-bold">
+    <div className="mx-auto w-48 overflow-hidden rounded-[2px] bg-white">
+      <div className="flex items-center justify-between bg-[#113566] px-2.5 py-1.5 text-white">
+        <span className="text-[10px] font-bold tracking-wider">THAI QR</span>
+        <span className="rounded-[2px] bg-[#00A8E8] px-1.5 py-0.5 text-[9px] font-bold">
           PromptPay
         </span>
       </div>
-      <div className="p-3">
-        <svg viewBox="0 0 21 21" className="h-44 w-full" shapeRendering="crispEdges">
+      <div className="p-2.5">
+        <svg viewBox="0 0 21 21" className="h-40 w-full" shapeRendering="crispEdges">
           <rect width="21" height="21" fill="#FFFFFF" />
           {cells.map((row, r) =>
             row.map((filled, c) =>
@@ -79,15 +70,15 @@ function MockPromptPayQR({ seed }: { seed: string }) {
                   y={r}
                   width="1"
                   height="1"
-                  fill="#0B0D12"
+                  fill="#09090B"
                 />
               ) : null
             )
           )}
         </svg>
       </div>
-      <div className="border-t border-slate-200 bg-slate-50 px-3 py-1.5 text-center">
-        <p className="text-[10px] font-semibold tracking-wider text-slate-700">
+      <div className="border-t border-zinc-200 bg-zinc-50 px-2.5 py-1 text-center">
+        <p className="text-[10px] font-semibold tracking-wider text-zinc-700">
           SIAM PLATFORM (สยาม)
         </p>
       </div>
@@ -176,15 +167,15 @@ export function PromptPayModal() {
       addGameToLibrary(checkoutGame, "PromptPay", orderRef);
       setSubmittedOrderRef(orderRef);
       setIsSubmitting(false);
-      showToast(`ส่งสลิปเรียบร้อย! เพิ่ม "${checkoutGame.title}" เข้าคลังเกมแล้ว`);
-    }, 650);
+      showToast(`ส่งสลิปเรียบร้อย เพิ่ม "${checkoutGame.title}" เข้าคลังเกมแล้ว`);
+    }, 550);
   };
 
   const canSubmit = Boolean(slipFile || demoSlipUsed) && !isSubmitting;
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/85 p-3 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/85 p-3 backdrop-blur-sm sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label="ชำระเงินผ่าน PromptPay"
@@ -192,154 +183,149 @@ export function PromptPayModal() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-[#232A38] bg-[#141821] shadow-2xl shadow-black/90"
+        className="my-auto w-full max-w-2xl overflow-hidden rounded-[2px] border border-[#27272A] bg-[#141416] shadow-2xl shadow-black/90"
       >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-[#232A38] bg-[#0B0D12] px-5 py-4">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-[#27272A] bg-[#09090B] px-5 py-3.5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
-              Manual PromptPay Checkout
-            </p>
-            <h2 className="mt-0.5 text-lg font-bold text-[#F8FAFC]">
-              ชำระเงินด้วยพร้อมเพย์ (PromptPay QR)
+            <h2 className="text-base font-bold text-[#FAFAFA]">
+              ชำระเงินด้วย PromptPay QR
             </h2>
+            <p className="text-[11px] text-[#A1A1AA]">
+              โอนเงินและแนบสลิปเพื่อปลดล็อกเกมเข้าคลังทันที
+            </p>
           </div>
           <button
             type="button"
             onClick={closeCheckout}
-            aria-label="ปิดหน้าต่างชำระเงิน"
-            className="rounded-lg border border-[#232A38] bg-[#141821] p-2 text-[#94A3B8] transition-colors hover:text-[#F8FAFC]"
+            aria-label="ปิดหน้าต่าง"
+            className="rounded-[2px] bg-[#141416] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Success Confirmation State */}
+        {/* Success State */}
         {submittedOrderRef ? (
-          <div className="p-6 text-center sm:p-8">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-emerald-400">
-              <CheckCircle2 className="h-9 w-9" />
+          <div className="p-6 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[2px] bg-[#D4AF37] text-[#09090B]">
+              <Check className="h-6 w-6 stroke-[2.5]" />
             </div>
-            <h3 className="mt-4 text-xl font-bold text-[#F8FAFC]">
-              ส่งหลักฐานการโอนเงินเรียบร้อยแล้ว!
+            <h3 className="mt-4 text-lg font-bold text-[#FAFAFA]">
+              ส่งหลักฐานการโอนเงินเรียบร้อยแล้ว
             </h3>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#94A3B8]">
-              ระบบได้บันทึกคำสั่งซื้อ{" "}
-              <span className="font-semibold text-[#D4AF37]">{submittedOrderRef}</span>{" "}
-              และเพิ่มเกม <strong className="text-[#F8FAFC]">{checkoutGame.title}</strong>{" "}
-              เข้าสู่คลังเกมของคุณแล้ว (สถานะ: รอตรวจสอบสลิปอัตโนมัติในโหมด Beta)
+            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#A1A1AA]">
+              คำสั่งซื้อ <strong className="font-mono text-[#FAFAFA]">{submittedOrderRef}</strong>{" "}
+              ถูกบันทึกแล้ว และเพิ่ม <strong className="text-[#FAFAFA]">{checkoutGame.title}</strong>{" "}
+              เข้าสู่คลังเกมของคุณเรียบร้อย
             </p>
 
-            <div className="mx-auto mt-5 max-w-md rounded-xl border border-[#232A38] bg-[#0B0D12] p-4 text-left text-xs">
+            <div className="mx-auto mt-4 max-w-sm rounded-[2px] bg-[#09090B] p-3.5 text-left text-xs">
               <div className="flex justify-between py-1">
-                <span className="text-[#94A3B8]">เกมที่สั่งซื้อ</span>
-                <span className="font-medium text-[#F8FAFC]">{checkoutGame.title}</span>
+                <span className="text-[#A1A1AA]">เกม</span>
+                <span className="font-medium text-[#FAFAFA]">{checkoutGame.title}</span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-[#94A3B8]">ยอดชำระ</span>
-                <span className="font-bold text-[#D4AF37]">
+                <span className="text-[#A1A1AA]">ยอดชำระ</span>
+                <span className="font-bold tabular-nums text-[#D4AF37]">
                   {formatPriceTHB(checkoutGame.priceTHB)}.00
                 </span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-[#94A3B8]">ใบเสร็จส่งไปยัง</span>
-                <span className="text-[#F8FAFC]">{buyerEmail}</span>
+                <span className="text-[#A1A1AA]">อีเมล</span>
+                <span className="text-[#FAFAFA]">{buyerEmail}</span>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
               <Link
                 href="/library"
                 onClick={closeCheckout}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-6 py-3 text-sm font-bold text-[#0B0D12] transition-colors hover:bg-[#E5C158]"
+                className="inline-flex items-center justify-center rounded-[2px] bg-[#D4AF37] px-5 py-2.5 text-xs font-bold text-[#09090B] hover:bg-[#E5C158]"
               >
-                <Library className="h-4 w-4" />
-                ไปที่คลังเกมของฉัน (Library)
+                ไปที่คลังเกม
               </Link>
               <button
                 type="button"
                 onClick={closeCheckout}
-                className="rounded-xl border border-[#232A38] bg-[#0B0D12] px-6 py-3 text-sm font-medium text-[#F8FAFC] transition-colors hover:border-[#D4AF37]/50"
+                className="rounded-[2px] bg-[#27272A] px-5 py-2.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#3F3F46]"
               >
                 กลับหน้าสโตร์
               </button>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-5 sm:p-6">
-            {/* Order Summary Banner */}
-            <div className="flex items-center gap-4 rounded-xl border border-[#232A38] bg-[#0B0D12] p-3.5">
+          <form onSubmit={handleSubmit} className="p-5">
+            {/* Order Summary */}
+            <div className="flex items-center gap-3 rounded-[2px] bg-[#09090B] p-3">
               <img
                 src={checkoutGame.coverImage}
                 alt={checkoutGame.title}
-                className="aspect-video w-24 shrink-0 rounded-lg object-cover"
+                className="aspect-video w-20 shrink-0 rounded-[2px] object-cover"
               />
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-semibold text-[#F8FAFC] sm:text-base">
+                <h3 className="truncate text-sm font-semibold text-[#FAFAFA]">
                   {checkoutGame.title}
                 </h3>
-                <p className="truncate text-xs text-[#94A3B8]">
-                  {checkoutGame.thaiTitle} • {checkoutGame.developer}
+                <p className="truncate text-xs text-[#A1A1AA]">
+                  {checkoutGame.developer}
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="text-[11px] text-[#94A3B8]">ยอดชำระสุทธิ</p>
-                <p className="text-xl font-bold text-[#D4AF37]">
-                  {formatPriceTHB(checkoutGame.priceTHB)}
-                  <span className="text-xs font-medium text-[#94A3B8]">.00</span>
+                <p className="text-[11px] text-[#A1A1AA]">ยอดชำระ</p>
+                <p className="text-lg font-bold tabular-nums text-[#D4AF37]">
+                  {formatPriceTHB(checkoutGame.priceTHB)}.00
                 </p>
               </div>
             </div>
 
-            {/* 2-Column QR + Slip Upload */}
-            <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
-              {/* Left: QR Code & Transfer Info */}
-              <div className="flex flex-col items-center rounded-xl border border-[#232A38] bg-[#0B0D12]/80 p-4">
-                <span className="mb-3 text-xs font-semibold text-[#F8FAFC]">
-                  1. สแกน QR ด้วยแอปธนาคารใดก็ได้
+            {/* 2-Column QR + Slip */}
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="flex flex-col items-center rounded-[2px] bg-[#09090B] p-4">
+                <span className="mb-2.5 text-xs font-semibold text-[#FAFAFA]">
+                  1. สแกน QR ด้วยแอปธนาคาร
                 </span>
                 <MockPromptPayQR seed={`${orderRef}-${checkoutGame.priceTHB}`} />
 
-                <div className="mt-4 w-full space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between text-[#94A3B8]">
-                    <span>รหัสอ้างอิง (Order Ref)</span>
+                <div className="mt-3 w-full space-y-1 text-xs">
+                  <div className="flex items-center justify-between text-[#A1A1AA]">
+                    <span>รหัสอ้างอิง</span>
                     <button
                       type="button"
                       onClick={handleCopyRef}
-                      className="inline-flex items-center gap-1 font-mono font-semibold text-[#D4AF37] hover:underline"
+                      className="inline-flex items-center gap-1 font-mono font-semibold text-[#FAFAFA] hover:text-[#D4AF37]"
                     >
                       {orderRef}
                       {copiedRef ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        <Check className="h-3 w-3 text-[#D4AF37]" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="h-3 w-3" />
                       )}
                     </button>
                   </div>
-                  <div className="flex items-center justify-between text-[#94A3B8]">
-                    <span>ยอดโอนที่ต้องชำระ</span>
-                    <span className="font-bold text-[#F8FAFC]">
+                  <div className="flex items-center justify-between text-[#A1A1AA]">
+                    <span>จำนวนเงิน</span>
+                    <span className="font-bold tabular-nums text-[#D4AF37]">
                       {checkoutGame.priceTHB.toLocaleString("th-TH")}.00 บาท
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Right: Slip Upload & Email */}
-              <div className="flex flex-col justify-between gap-4">
+              <div className="flex flex-col justify-between gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#F8FAFC]">
-                    2. แนบสลิปการโอนเงิน (Transfer Slip)
+                  <label className="block text-xs font-semibold text-[#FAFAFA]">
+                    2. แนบสลิปการโอนเงิน
                   </label>
 
                   {!slipFile && !demoSlipUsed ? (
-                    <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#343E52] bg-[#0B0D12]/70 px-4 py-7 text-center transition-colors hover:border-[#D4AF37]/70 hover:bg-[#0B0D12]">
-                      <UploadCloud className="h-8 w-8 text-[#D4AF37]" />
-                      <span className="mt-2 text-sm font-medium text-[#F8FAFC]">
-                        คลิกเพื่ออัปโหลดภาพสลิป
+                    <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-[2px] border border-dashed border-[#3F3F46] bg-[#09090B] px-4 py-6 text-center transition-colors hover:border-[#71717A]">
+                      <UploadCloud className="h-6 w-6 text-[#A1A1AA]" />
+                      <span className="mt-2 text-xs font-medium text-[#FAFAFA]">
+                        เลือกไฟล์สลิปการโอน
                       </span>
-                      <span className="mt-1 text-xs text-[#94A3B8]">
-                        รองรับ JPG, PNG, WebP หรือ PDF (สูงสุด 5MB)
+                      <span className="mt-0.5 text-[11px] text-[#71717A]">
+                        JPG, PNG, WebP หรือ PDF
                       </span>
                       <input
                         type="file"
@@ -349,36 +335,36 @@ export function PromptPayModal() {
                       />
                     </label>
                   ) : (
-                    <div className="mt-2 rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-3">
-                      <div className="flex items-center gap-3">
+                    <div className="mt-2 rounded-[2px] border border-[#27272A] bg-[#09090B] p-2.5">
+                      <div className="flex items-center gap-2.5">
                         {slipPreviewUrl ? (
                           <img
                             src={slipPreviewUrl}
                             alt="ตัวอย่างสลิป"
-                            className="h-14 w-14 rounded-lg border border-[#232A38] object-cover"
+                            className="h-12 w-12 rounded-[2px] object-cover"
                           />
                         ) : (
-                          <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-emerald-500/30 bg-[#0B0D12] text-emerald-400">
-                            <FileImage className="h-6 w-6" />
+                          <div className="flex h-12 w-12 items-center justify-center rounded-[2px] bg-[#141416] text-[#A1A1AA]">
+                            <FileImage className="h-5 w-5" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-[#F8FAFC]">
+                          <p className="truncate text-xs font-medium text-[#FAFAFA]">
                             {slipFile ? slipFile.name : `demo-slip-${orderRef}.png`}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-emerald-300">
+                          <p className="mt-0.5 text-[11px] text-[#A1A1AA]">
                             {slipFile
-                              ? `${(slipFile.size / 1024).toFixed(1)} KB • พร้อมส่งตรวจสอบ`
-                              : "สลิปจำลองสำหรับทดสอบ MVP"}
+                              ? `${(slipFile.size / 1024).toFixed(1)} KB`
+                              : "สลิปจำลองสำหรับทดสอบ"}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={handleRemoveSlip}
-                          aria-label="ลบไฟล์สลิป"
-                          className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-rose-500/15 hover:text-rose-400"
+                          aria-label="ลบไฟล์"
+                          className="rounded-[2px] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-rose-400"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
@@ -388,19 +374,18 @@ export function PromptPayModal() {
                     <button
                       type="button"
                       onClick={() => setDemoSlipUsed(true)}
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#D4AF37] hover:underline"
+                      className="mt-2 text-[11px] font-medium text-[#A1A1AA] underline hover:text-[#FAFAFA]"
                     >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      ใช้สลิปจำลอง (Demo Slip) เพื่อทดสอบการสั่งซื้อทันที
+                      ใช้สลิปจำลอง (Demo Slip) เพื่อทดสอบทันที
                     </button>
                   )}
 
-                  <div className="mt-4">
+                  <div className="mt-3.5">
                     <label
                       htmlFor="checkout-email"
-                      className="block text-xs font-medium text-[#94A3B8]"
+                      className="block text-[11px] font-medium text-[#A1A1AA]"
                     >
-                      อีเมลสำหรับรับใบเสร็จและลิงก์ดาวน์โหลด
+                      อีเมลรับใบเสร็จ
                     </label>
                     <input
                       id="checkout-email"
@@ -408,49 +393,38 @@ export function PromptPayModal() {
                       required
                       value={buyerEmail}
                       onChange={(e) => setBuyerEmail(e.target.value)}
-                      className="mt-1.5 h-10 w-full rounded-lg border border-[#232A38] bg-[#0B0D12] px-3 text-sm text-[#F8FAFC] focus:border-[#D4AF37] focus:outline-none"
+                      className="mt-1 h-9 w-full rounded-[2px] border border-[#27272A] bg-[#09090B] px-2.5 text-xs text-[#FAFAFA] focus:border-[#52525B] focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-[#232A38] bg-[#0B0D12]/60 p-3 text-[11px] leading-relaxed text-[#94A3B8]">
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#F8FAFC]">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#D4AF37]" />
-                    สนับสนุนนักพัฒนาไทยโดยตรง
-                  </span>
-                  <p className="mt-1">
-                    รายได้ 85–90% จากการซื้อเกมนี้จะส่งตรงถึง{" "}
-                    <span className="text-[#F8FAFC]">{checkoutGame.developer}</span>
-                  </p>
-                </div>
+                <p className="text-[11px] leading-relaxed text-[#71717A]">
+                  รายได้ 85–90% ส่งตรงถึง {checkoutGame.developer}
+                </p>
               </div>
             </div>
 
-            {/* Submit Bar */}
-            <div className="mt-6 flex flex-col-reverse items-center justify-end gap-3 border-t border-[#232A38] pt-4 sm:flex-row">
+            {/* Footer Actions */}
+            <div className="mt-5 flex flex-col-reverse justify-end gap-2 border-t border-[#27272A] pt-4 sm:flex-row">
               <button
                 type="button"
                 onClick={closeCheckout}
-                className="w-full rounded-xl border border-[#232A38] px-5 py-2.5 text-sm font-medium text-[#94A3B8] transition-colors hover:text-[#F8FAFC] sm:w-auto"
+                className="w-full rounded-[2px] bg-[#27272A] px-4 py-2 text-xs font-medium text-[#FAFAFA] hover:bg-[#3F3F46] sm:w-auto"
               >
                 ยกเลิก
               </button>
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold transition-all sm:w-auto ${
+                className={`w-full rounded-[2px] px-5 py-2 text-xs font-bold transition-colors sm:w-auto ${
                   canSubmit
-                    ? "bg-[#D4AF37] text-[#0B0D12] hover:bg-[#E5C158] shadow-lg shadow-[#D4AF37]/20"
-                    : "cursor-not-allowed bg-[#232A38] text-[#94A3B8]"
+                    ? "bg-[#D4AF37] text-[#09090B] hover:bg-[#E5C158]"
+                    : "cursor-not-allowed bg-[#27272A] text-[#71717A]"
                 }`}
               >
-                {isSubmitting ? (
-                  <span>กำลังบันทึกสลิป...</span>
-                ) : (
-                  <span>
-                    ยืนยันการโอนเงิน ({formatPriceTHB(checkoutGame.priceTHB)})
-                  </span>
-                )}
+                {isSubmitting
+                  ? "กำลังบันทึก..."
+                  : `ยืนยันการโอนเงิน (${formatPriceTHB(checkoutGame.priceTHB)})`}
               </button>
             </div>
           </form>

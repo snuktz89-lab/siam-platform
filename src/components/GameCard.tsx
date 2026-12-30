@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Play, Monitor, Globe, CheckCircle2, Star } from "lucide-react";
+import { Play, Monitor, Globe, Check } from "lucide-react";
 import { formatPriceTHB } from "@/data/mockGames";
 import { GameBadgePill } from "@/components/GameBadgePill";
 import { useStore } from "@/components/StoreProvider";
@@ -23,21 +23,21 @@ export function GameCard({ game }: GameCardProps) {
       : null;
 
   return (
-    <article className="gold-glow-hover group relative flex flex-col overflow-hidden rounded-xl border border-[#232A38] bg-[#141821]">
-      {/* 16:9 Key Art Container */}
-      <div className="relative aspect-video w-full overflow-hidden bg-[#0B0D12]">
+    <article className="store-card group relative flex flex-col overflow-hidden rounded-[2px] bg-[#141416]">
+      {/* 16:9 Art-First Cover Container */}
+      <div className="relative aspect-video w-full overflow-hidden bg-[#09090B]">
         <Link href={`/games/${game.slug}`} className="block h-full w-full">
           <img
             src={game.coverImage}
             alt={`${game.title} — ${game.thaiTitle}`}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141821] via-transparent to-black/25 opacity-90" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141416]/80 via-transparent to-transparent" />
         </Link>
 
-        {/* Top-left Badges */}
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
+        {/* Top-left Crisp Badges */}
+        <div className="pointer-events-none absolute left-2 top-2 flex flex-wrap gap-1">
           {game.badges.slice(0, 3).map((badge) => (
             <GameBadgePill key={badge} badge={badge} size="sm" />
           ))}
@@ -52,7 +52,7 @@ export function GameCard({ game }: GameCardProps) {
               e.stopPropagation();
               openWebGLDemo(game);
             }}
-            className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-[#D4AF37]/60 bg-[#0B0D12]/90 px-2.5 py-1.5 text-xs font-semibold text-[#D4AF37] opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 hover:bg-[#D4AF37] hover:text-[#0B0D12] group-hover:opacity-100 focus:opacity-100"
+            className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[2px] bg-[#D4AF37] px-2.5 py-1 text-[11px] font-bold text-[#09090B] opacity-0 transition-opacity duration-150 hover:bg-[#E5C158] group-hover:opacity-100 focus:opacity-100"
           >
             <Play className="h-3 w-3 fill-current" />
             <span>เล่น Demo</span>
@@ -60,83 +60,66 @@ export function GameCard({ game }: GameCardProps) {
         )}
       </div>
 
-      {/* Card Content */}
-      <div className="flex flex-1 flex-col justify-between p-4">
+      {/* Compact Storefront Metadata */}
+      <div className="flex flex-1 flex-col justify-between p-3">
         <div>
-          <div className="flex items-start justify-between gap-2">
-            <Link
-              href={`/games/${game.slug}`}
-              className="line-clamp-1 text-base font-semibold tracking-tight text-[#F8FAFC] transition-colors group-hover:text-[#D4AF37]"
-            >
-              {game.title}
-            </Link>
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#D4AF37]">
-              <Star className="h-3.5 w-3.5 fill-[#D4AF37]" />
-              {game.rating.toFixed(1)}
-            </span>
-          </div>
-
-          <p className="mt-0.5 line-clamp-1 text-xs text-[#94A3B8]">
-            {game.thaiTitle} • {game.developer}
-          </p>
-
-          <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#94A3B8]/90">
-            {game.tagline}
+          <Link
+            href={`/games/${game.slug}`}
+            className="line-clamp-1 text-[15px] font-semibold tracking-tight text-[#FAFAFA] transition-colors group-hover:text-[#D4AF37]"
+          >
+            {game.title}
+          </Link>
+          <p className="mt-0.5 line-clamp-1 text-xs text-[#A1A1AA]">
+            {game.developer} · {game.thaiTitle}
           </p>
         </div>
 
-        {/* Footer: Platforms + Price */}
-        <div className="mt-4 flex items-center justify-between border-t border-[#232A38]/80 pt-3">
-          <div className="flex items-center gap-2 text-xs text-[#94A3B8]">
+        {/* Footer: Platform Icons + Price */}
+        <div className="mt-3 flex items-center justify-between border-t border-[#27272A]/70 pt-2.5">
+          <div className="flex items-center gap-2 text-[#A1A1AA]">
             {game.platforms.includes("Windows") && (
-              <span
-                title="รองรับ Windows"
-                className="inline-flex items-center gap-1 rounded bg-[#0B0D12] px-1.5 py-0.5 text-[11px]"
-              >
+              <span title="Windows" className="inline-flex items-center gap-1 text-[11px]">
                 <Monitor className="h-3 w-3" />
                 Win
               </span>
             )}
             {game.platforms.includes("WebGL") && (
-              <span
-                title="เล่นผ่าน WebGL บนเบราว์เซอร์"
-                className="inline-flex items-center gap-1 rounded bg-[#0B0D12] px-1.5 py-0.5 text-[11px] text-emerald-300"
-              >
+              <span title="WebGL" className="inline-flex items-center gap-1 text-[11px]">
                 <Globe className="h-3 w-3" />
                 WebGL
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {owned ? (
               <Link
                 href="/library"
-                className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20"
+                className="inline-flex items-center gap-1 rounded-[2px] bg-[#27272A] px-2 py-0.5 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#3F3F46]"
               >
-                <CheckCircle2 className="h-3.5 w-3.5" />
+                <Check className="h-3 w-3 text-[#D4AF37]" />
                 ในคลังแล้ว
               </Link>
             ) : (
-              <div className="flex items-center gap-1.5">
+              <>
                 {discountPercent && (
-                  <span className="rounded bg-[#D4AF37]/20 px-1.5 py-0.5 text-[11px] font-bold text-[#D4AF37]">
+                  <span className="rounded-[2px] bg-[#D4AF37] px-1.5 py-0.5 text-[11px] font-bold text-[#09090B]">
                     -{discountPercent}%
                   </span>
                 )}
                 {game.originalPriceTHB && (
-                  <span className="text-xs text-[#94A3B8] line-through">
+                  <span className="text-xs text-[#71717A] line-through">
                     {formatPriceTHB(game.originalPriceTHB)}
                   </span>
                 )}
                 <span
-                  className={`text-sm font-bold ${
-                    game.priceTHB === 0 ? "text-emerald-400" : "text-[#F8FAFC]"
+                  className={`text-sm font-bold tabular-nums ${
+                    game.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#D4AF37]"
                   }`}
                 >
                   {formatPriceTHB(game.priceTHB)}
                 </span>
-              </div>
+              </>
             )}
           </div>
         </div>

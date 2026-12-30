@@ -6,7 +6,7 @@ export const CATEGORY_FILTERS: { id: GameCategory; label: string }[] = [
   { id: "Action", label: "Action" },
   { id: "Dark Fantasy", label: "Dark Fantasy" },
   { id: "AI-Assisted", label: "AI-Assisted" },
-  { id: "Free", label: "เล่นฟรี (Free)" },
+  { id: "Free", label: "เกมฟรี" },
 ];
 
 export const MOCK_USER: MockUser = {
