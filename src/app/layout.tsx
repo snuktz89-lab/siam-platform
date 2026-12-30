@@ -22,10 +22,37 @@ const notoSansThai = Noto_Sans_Thai({
   display: "swap",
 });
 
+const SITE_URL = "https://siam-platform.vercel.app";
+const SITE_TITLE = "SIAM (สยาม) — พอร์ทัลรวมเกมอินดี้ไทยเล่นฟรีบนเว็บ (WebGL)";
+const SITE_DESCRIPTION =
+  "SIAM (สยาม) เว็บพอร์ทัลรวมเกมอินดี้ไทยและเกม AI-Assisted เล่นฟรีบนเบราว์เซอร์ได้ทันทีผ่าน WebGL ไม่ต้องติดตั้ง (Free-to-Play / In-Game Purchases)";
+
 export const metadata: Metadata = {
-  title: "SIAM (สยาม) — พอร์ทัลรวมเกมอินดี้ไทยเล่นฟรีบนเว็บ (WebGL)",
-  description:
-    "SIAM (สยาม) เว็บพอร์ทัลรวมเกมอินดี้ไทยและเกม AI-Assisted เล่นฟรีบนเบราว์เซอร์ได้ทันทีผ่าน WebGL ไม่ต้องติดตั้ง (Free-to-Play / In-Game Purchases)",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "SIAM (สยาม)",
+    locale: "th_TH",
+    type: "website",
+    images: [
+      {
+        url: "/images/og-siam.png",
+        width: 1200,
+        height: 630,
+        alt: "SIAM (สยาม) — พอร์ทัลเกมอินดี้ไทยเล่นฟรีบนเว็บ (WebGL)",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/images/og-siam.png"],
+  },
 };
 
 export default function RootLayout({

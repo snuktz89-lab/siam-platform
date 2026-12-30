@@ -16,9 +16,33 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!game) {
     return { title: "ไม่พบเกม — SIAM" };
   }
+  const pageTitle = `${game.title} (${game.thaiTitle}) — SIAM`;
+  const ogImage = game.coverImage || "/images/og-siam.png";
+
   return {
-    title: `${game.title} (${game.thaiTitle}) — SIAM`,
+    title: pageTitle,
     description: game.tagline,
+    openGraph: {
+      title: pageTitle,
+      description: game.tagline,
+      type: "website",
+      siteName: "SIAM (สยาม)",
+      locale: "th_TH",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${game.title} — SIAM`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: pageTitle,
+      description: game.tagline,
+      images: [ogImage],
+    },
   };
 }
 

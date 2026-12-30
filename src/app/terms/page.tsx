@@ -47,7 +47,7 @@ export default function TermsPage() {
         className="inline-flex items-center gap-1.5 text-xs text-[#A1A1AA] transition-colors hover:text-[#FAFAFA]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        <span>สำรวจ</span>
+        <span>หน้าแรก</span>
       </Link>
 
       {/* Header */}
@@ -114,10 +114,10 @@ export default function TermsPage() {
           <div>
             <span className="text-[#A1A1AA]">อีเมลฝ่ายคุ้มครองสิทธิ์: </span>
             <a
-              href="mailto:trust@siam-platform.example?subject=%5BTakedown%20Request%5D%20SIAM%20Platform"
+              href="mailto:snuktz89@gmail.com?subject=%5BTakedown%20Request%5D%20SIAM%20Platform"
               className="font-mono font-semibold text-[#FF5A1F] hover:underline"
             >
-              trust@siam-platform.example
+              snuktz89@gmail.com
             </a>
           </div>
           <span className="text-[11px] text-[#71717A]">
