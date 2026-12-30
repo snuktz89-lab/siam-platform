@@ -3,12 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { Play, Trash2, ExternalLink, LogIn } from "lucide-react";
-import { getGameById } from "@/data/mockGames";
 import { useStore } from "@/components/StoreProvider";
 import type { Game, LibraryEntry } from "@/types/game";
 
 export default function LibraryPage() {
   const {
+    catalogGames,
     library,
     libraryLoading,
     openWebGLDemo,
@@ -19,7 +19,9 @@ export default function LibraryPage() {
 
   const items: { entry: LibraryEntry; game: Game }[] = [];
   for (const entry of library) {
-    const game = getGameById(entry.gameId);
+    const game = catalogGames.find(
+      (g) => g.slug === entry.gameSlug || g.id === entry.gameId
+    );
     if (!game) continue;
     items.push({ entry, game });
   }

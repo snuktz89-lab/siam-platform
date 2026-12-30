@@ -8,11 +8,12 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { INITIAL_LIBRARY, getGameBySlug } from "@/data/mockGames";
+import { INITIAL_LIBRARY, MOCK_GAMES } from "@/data/mockGames";
 import {
   addUserLibraryGameInSupabase,
   fetchUserLibraryFromSupabase,
   getBrowserSupabaseClient,
+  getMergedApprovedGames,
   mapSupabaseUser,
   removeUserLibraryGameInSupabase,
 } from "@/lib/supabase";
@@ -27,6 +28,7 @@ interface StoreContextValue {
   signOut: () => Promise<void>;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  catalogGames: Game[];
   library: LibraryEntry[];
   libraryLoading: boolean;
   isOwned: (gameId: string) => boolean;
@@ -57,6 +59,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [catalogGames, setCatalogGames] = useState<Game[]>(MOCK_GAMES);
   const [library, setLibrary] = useState<LibraryEntry[]>(INITIAL_LIBRARY);
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -100,6 +103,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Load live approved games from Supabase so /library resolves both Sheet-approved & showcase games
+  useEffect(() => {
+    let active = true;
+    getMergedApprovedGames()
+      .then((merged) => {
+        if (active) setCatalogGames(merged);
+      })
+      .catch(() => {
+        // Keep MOCK_GAMES fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // 2. Hydrate library: from Supabase `public.user_library` when signed in, else localStorage
   useEffect(() => {
     if (authLoading) return;
@@ -112,11 +130,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (cancelled) return;
           const entries: LibraryEntry[] = [];
           for (const row of rows) {
-            const game = getGameBySlug(row.game_slug);
-            if (!game) continue;
+            const game = catalogGames.find((g) => g.slug === row.game_slug);
             entries.push({
-              gameId: game.id,
-              gameSlug: game.slug,
+              gameId: game ? game.id : row.game_slug,
+              gameSlug: row.game_slug,
               addedAt: row.added_at.slice(0, 10),
               playtimeHours: 0,
             });
@@ -154,7 +171,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setHydrated(true);
     }
-  }, [authLoading, user]);
+  }, [authLoading, user, catalogGames]);
 
   // Persist guest library changes in localStorage
   useEffect(() => {
@@ -194,12 +211,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const isOwned = useCallback(
-    (gameId: string) => library.some((entry) => entry.gameId === gameId),
+    (gameId: string) =>
+      library.some(
+        (entry) => entry.gameId === gameId || entry.gameSlug === gameId
+      ),
     [library]
   );
 
   const getLibraryEntry = useCallback(
-    (gameId: string) => library.find((entry) => entry.gameId === gameId),
+    (gameId: string) =>
+      library.find(
+        (entry) => entry.gameId === gameId || entry.gameSlug === gameId
+      ),
     [library]
   );
 
@@ -279,6 +302,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       signOut,
       searchQuery,
       setSearchQuery,
+      catalogGames,
       library,
       libraryLoading,
       isOwned,
@@ -305,6 +329,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       closeAuthModal,
       signOut,
       searchQuery,
+      catalogGames,
       library,
       libraryLoading,
       isOwned,

@@ -1,7 +1,12 @@
 import React, { Suspense } from "react";
 import { HomeClient } from "@/components/HomeClient";
+import { getMergedApprovedGames } from "@/lib/supabase";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const games = await getMergedApprovedGames();
+
   return (
     <Suspense
       fallback={
@@ -10,7 +15,7 @@ export default function HomePage() {
         </div>
       }
     >
-      <HomeClient />
+      <HomeClient games={games} />
     </Suspense>
   );
 }

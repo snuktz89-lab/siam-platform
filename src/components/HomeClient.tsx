@@ -16,11 +16,15 @@ import { CATEGORY_FILTERS, MOCK_GAMES } from "@/data/mockGames";
 import { GameCard } from "@/components/GameCard";
 import { GameBadgePill } from "@/components/GameBadgePill";
 import { useStore } from "@/components/StoreProvider";
-import type { GameCategory } from "@/types/game";
+import type { Game, GameCategory } from "@/types/game";
 
 const VALID_CATEGORIES = new Set<string>(CATEGORY_FILTERS.map((c) => c.id));
 
-export function HomeClient() {
+interface HomeClientProps {
+  games?: Game[];
+}
+
+export function HomeClient({ games = MOCK_GAMES }: HomeClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -37,11 +41,11 @@ export function HomeClient() {
   const [selectedCategory, setSelectedCategory] = useState<GameCategory>("All");
   const [heroIndex, setHeroIndex] = useState(0);
 
-  const featuredGames = useMemo(
-    () => MOCK_GAMES.filter((g) => g.isFeatured),
-    []
-  );
-  const currentHero = featuredGames[heroIndex] ?? MOCK_GAMES[0];
+  const featuredGames = useMemo(() => {
+    const featured = games.filter((g) => g.isFeatured);
+    return featured.length > 0 ? featured.slice(0, 4) : games.slice(0, 3);
+  }, [games]);
+  const currentHero = featuredGames[heroIndex] ?? games[0];
 
   useEffect(() => {
     if (urlCategory === "Demo" || urlCategory === "Free") {
@@ -82,7 +86,7 @@ export function HomeClient() {
 
   const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return MOCK_GAMES.filter((game) => {
+    return games.filter((game) => {
       const matchesCategory =
         selectedCategory === "All" ||
         game.categories.includes(selectedCategory);
@@ -97,7 +101,7 @@ export function HomeClient() {
 
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [games, selectedCategory, searchQuery]);
 
   const heroOwned = isOwned(currentHero.id);
 
@@ -283,7 +287,7 @@ export function HomeClient() {
           </div>
 
           <p className="shrink-0 text-xs tabular-nums text-[#A1A1AA]">
-            {filteredGames.length} / {MOCK_GAMES.length} เกม
+            {filteredGames.length} / {games.length} เกม
           </p>
         </div>
 

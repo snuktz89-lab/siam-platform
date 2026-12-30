@@ -8,6 +8,7 @@ import {
   Plus,
   Check,
   RotateCcw,
+  ExternalLink,
 } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 
@@ -238,6 +239,11 @@ export function WebGLDemoModal() {
   if (!activeWebGLGame) return null;
 
   const owned = isOwned(activeWebGLGame.id);
+  const externalPlayUrl =
+    activeWebGLGame.webglDemoUrl &&
+    /^https?:\/\//i.test(activeWebGLGame.webglDemoUrl)
+      ? activeWebGLGame.webglDemoUrl
+      : null;
 
   return (
     <div
@@ -276,6 +282,18 @@ export function WebGLDemoModal() {
           </div>
 
           <div className="flex items-center gap-1">
+            {externalPlayUrl && (
+              <a
+                href={externalPlayUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="เปิดเกมในแท็บใหม่"
+                className="inline-flex items-center gap-1 rounded-[2px] bg-[#121215] px-2 py-1.5 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#27272A]"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                <span className="hidden sm:inline">เปิดแท็บใหม่</span>
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setReloadNonce((n) => n + 1)}
@@ -313,13 +331,24 @@ export function WebGLDemoModal() {
             isExpanded ? "flex-1" : "aspect-video"
           }`}
         >
-          <iframe
-            key={`${activeWebGLGame.id}-${reloadNonce}`}
-            title={`${activeWebGLGame.title} WebGL`}
-            srcDoc={srcDoc}
-            sandbox="allow-scripts"
-            className="h-full w-full border-0"
-          />
+          {externalPlayUrl ? (
+            <iframe
+              key={`${activeWebGLGame.id}-${reloadNonce}`}
+              title={`${activeWebGLGame.title} WebGL`}
+              src={externalPlayUrl}
+              allow="fullscreen; autoplay; gamepad; pointer-lock"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          ) : (
+            <iframe
+              key={`${activeWebGLGame.id}-${reloadNonce}`}
+              title={`${activeWebGLGame.title} WebGL`}
+              srcDoc={srcDoc}
+              sandbox="allow-scripts"
+              className="h-full w-full border-0"
+            />
+          )}
         </div>
 
         {/* Footer Bar */}

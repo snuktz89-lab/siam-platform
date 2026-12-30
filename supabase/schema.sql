@@ -41,38 +41,51 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- =============================================================================
--- 2. GAMES CATALOG (Public metadata; private R2 object key protected server-side)
+-- 2. GAMES CATALOG (Google Sheets -> Supabase CMS + WebGL Free-to-Play Portal)
 -- =============================================================================
 create table if not exists public.games (
   id uuid primary key default gen_random_uuid(),
   slug text unique not null,
   title text not null,
-  thai_title text not null,
-  tagline text not null,
-  description text not null,
-  developer text not null,
+  thai_title text not null default '',
+  tagline text not null default '',
+  description text not null default '',
+  developer text not null default 'Thai Indie Dev',
   developer_location text not null default 'Thailand',
-  release_date date not null,
-  file_size text not null,
-  -- Private Cloudflare R2 object key (e.g. "builds/krung-thep-eclipse/v1.0.0-win64.zip")
-  -- NEVER a public download URL; only read server-side by /api/download/[gameId]
-  file_key text not null,
-  platforms text[] not null default '{}',
-  categories text[] not null default '{}',
-  badges text[] not null default '{}',
+  release_date date not null default current_date,
+  file_size text not null default 'WebGL Instant Play',
+  -- WebGL / playable URL from Google Form Column D
+  play_url text,
+  -- Key Art (16:9) & extra screenshots from Google Form Column E
+  cover_image_url text,
+  screenshot_urls text[] not null default '{}',
+  -- Moderation status synced from Google Sheets Column G
+  status text not null default 'pending'
+    check (status in ('pending', 'approved', 'rejected')),
+  has_in_game_purchases boolean not null default false,
+  -- Private fields (revoked from public Data API below)
+  file_key text,
+  contact_info text,
+  sheet_row_key text unique,
+  platforms text[] not null default '{WebGL}',
+  categories text[] not null default '{WebGL Demo,Free}',
+  badges text[] not null default '{THAI DEV,WebGL,NEW}',
   price_thb integer not null default 0 check (price_thb >= 0),
   original_price_thb integer check (original_price_thb is null or original_price_thb >= price_thb),
-  cover_image text not null,
-  banner_image text not null,
-  has_webgl_demo boolean not null default false,
+  cover_image text not null default '',
+  banner_image text not null default '',
+  has_webgl_demo boolean not null default true,
   webgl_demo_url text,
   is_featured boolean not null default false,
   is_ai_assisted boolean not null default false,
   created_at timestamptz not null default now()
 );
 
--- Column-level protection: prevent public Data API clients from reading private R2 file_key
-revoke select (file_key) on public.games from anon, authenticated;
+create index if not exists idx_games_status_created_at
+  on public.games (status, created_at desc);
+
+-- Column-level protection: prevent public Data API clients from reading private file_key or developer contact_info
+revoke select (file_key, contact_info) on public.games from anon, authenticated;
 
 -- =============================================================================
 -- 3. ORDERS (PromptPay Slip & Approval Gate -> Unlocks Player Library)
@@ -124,13 +137,14 @@ create policy "Users can update own profile"
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
 
--- GAMES: Catalog metadata is publicly readable (file_key column is revoked above)
+-- GAMES: ONLY approved games are publicly readable (file_key & contact_info revoked above)
 drop policy if exists "Games catalog is publicly readable" on public.games;
-create policy "Games catalog is publicly readable"
+drop policy if exists "Approved games are publicly readable" on public.games;
+create policy "Approved games are publicly readable"
   on public.games
   for select
   to anon, authenticated
-  using (true);
+  using (status = 'approved');
 
 -- ORDERS: Users can ONLY read their own orders
 drop policy if exists "Users can view own orders" on public.orders;
