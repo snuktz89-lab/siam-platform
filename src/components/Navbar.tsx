@@ -43,9 +43,17 @@ export function Navbar() {
           <Link
             href="/"
             onClick={() => setSearchQuery("")}
-            className="shrink-0 text-[22px] font-extrabold uppercase tracking-[0.26em] text-[#D4AF37] transition-colors hover:text-[#E5C158]"
+            className="group flex shrink-0 items-center gap-2"
           >
-            SIAM
+            <img
+              src="/images/siam-mark.png"
+              alt=""
+              aria-hidden="true"
+              className="h-6 w-6 shrink-0 object-contain transition-opacity group-hover:opacity-90"
+            />
+            <span className="text-[21px] font-extrabold uppercase tracking-[0.24em] text-[#D4AF37] transition-colors group-hover:text-[#E5C158]">
+              SIAM
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -194,6 +202,28 @@ export function Navbar() {
       {/* Compact Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="border-t border-[#27272A] bg-[#09090B] px-4 py-3 lg:hidden">
+          <div className="mb-2.5 flex items-center justify-between">
+            <Link
+              href="/"
+              onClick={() => {
+                setSearchQuery("");
+                setMobileMenuOpen(false);
+              }}
+              className="flex items-center gap-2"
+            >
+              <img
+                src="/images/siam-mark.png"
+                alt=""
+                aria-hidden="true"
+                className="h-5 w-5 shrink-0 object-contain"
+              />
+              <span className="text-sm font-extrabold uppercase tracking-[0.24em] text-[#D4AF37]">
+                SIAM
+              </span>
+            </Link>
+            <span className="text-[11px] text-[#71717A]">เมนู</span>
+          </div>
+
           <form onSubmit={handleSearchSubmit} className="relative mb-2.5">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A1A1AA]" />
             <input

@@ -6,9 +6,17 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div>
-            <span className="text-lg font-extrabold uppercase tracking-[0.26em] text-[#D4AF37]">
-              SIAM
-            </span>
+            <Link href="/" className="inline-flex items-center gap-2">
+              <img
+                src="/images/siam-mark.png"
+                alt=""
+                aria-hidden="true"
+                className="h-5 w-5 shrink-0 object-contain"
+              />
+              <span className="text-lg font-extrabold uppercase tracking-[0.24em] text-[#D4AF37]">
+                SIAM
+              </span>
+            </Link>
             <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#A1A1AA]">
               แพลตฟอร์มเกมอินดี้ไทยและเกมยุคใหม่ ทดลองเล่นบนเว็บได้ทันที และสนับสนุนผู้พัฒนาโดยตรงผ่าน PromptPay (GP 10–15%)
             </p>
