@@ -146,6 +146,36 @@ create policy "Approved games are publicly readable"
   to anon, authenticated
   using (status = 'approved');
 
+-- GAMES (ADMIN): Strict owner management locked to verified admin email
+drop policy if exists "Admin can view all games" on public.games;
+create policy "Admin can view all games"
+  on public.games
+  for select
+  to authenticated
+  using (lower(coalesce((select auth.jwt() ->> 'email'), '')) = 'snuktz89@gmail.com');
+
+drop policy if exists "Admin can insert games" on public.games;
+create policy "Admin can insert games"
+  on public.games
+  for insert
+  to authenticated
+  with check (lower(coalesce((select auth.jwt() ->> 'email'), '')) = 'snuktz89@gmail.com');
+
+drop policy if exists "Admin can update games" on public.games;
+create policy "Admin can update games"
+  on public.games
+  for update
+  to authenticated
+  using (lower(coalesce((select auth.jwt() ->> 'email'), '')) = 'snuktz89@gmail.com')
+  with check (lower(coalesce((select auth.jwt() ->> 'email'), '')) = 'snuktz89@gmail.com');
+
+drop policy if exists "Admin can delete games" on public.games;
+create policy "Admin can delete games"
+  on public.games
+  for delete
+  to authenticated
+  using (lower(coalesce((select auth.jwt() ->> 'email'), '')) = 'snuktz89@gmail.com');
+
 -- ORDERS: Users can ONLY read their own orders
 drop policy if exists "Users can view own orders" on public.orders;
 create policy "Users can view own orders"

@@ -3,8 +3,9 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, Menu, X, LogIn, LogOut } from "lucide-react";
+import { Search, Menu, X, LogIn, LogOut, Shield } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
+import { isAdminEmail } from "@/lib/admin";
 
 interface NavItem {
   id: "home" | "webgl" | "demo" | "library" | "submit";
@@ -185,6 +186,16 @@ function NavbarInner() {
                           {library.length}
                         </span>
                       </Link>
+                      {isAdminEmail(user.email) && (
+                        <Link
+                          href="/admin"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#FF5A1F] hover:bg-[#1F1F23]"
+                        >
+                          <Shield className="h-3.5 w-3.5" />
+                          <span>จัดการเกม (Admin)</span>
+                        </Link>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
@@ -289,26 +300,38 @@ function NavbarInner() {
             })}
 
             {user ? (
-              <div className="flex items-center justify-between py-2.5 pl-2.5 pr-1">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] bg-[#FF5A1F] text-[10px] font-bold text-[#09090B]">
-                    {user.avatarInitials}
-                  </span>
-                  <span className="truncate text-xs font-medium text-[#FAFAFA]">
-                    {user.displayName}
-                  </span>
+              <div className="space-y-1 py-2 pl-2.5 pr-1">
+                {isAdminEmail(user.email) && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-1.5 py-1.5 text-xs font-semibold text-[#FF5A1F]"
+                  >
+                    <Shield className="h-3.5 w-3.5" />
+                    <span>จัดการเกม (Admin)</span>
+                  </Link>
+                )}
+                <div className="flex items-center justify-between py-1">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] bg-[#FF5A1F] text-[10px] font-bold text-[#09090B]">
+                      {user.avatarInitials}
+                    </span>
+                    <span className="truncate text-xs font-medium text-[#FAFAFA]">
+                      {user.displayName}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      void signOut();
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 text-xs text-[#A1A1AA] hover:text-rose-400"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>ออกจากระบบ</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    void signOut();
-                  }}
-                  className="inline-flex shrink-0 items-center gap-1 text-xs text-[#A1A1AA] hover:text-rose-400"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>ออกจากระบบ</span>
-                </button>
               </div>
             ) : (
               <div className="pt-2.5">

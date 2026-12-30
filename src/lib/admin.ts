@@ -1,0 +1,216 @@
+import { getBrowserSupabaseClient } from "@/lib/supabase";
+
+export const ADMIN_EMAIL = "snuktz89@gmail.com";
+
+export function isAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return email.trim().toLowerCase() === ADMIN_EMAIL;
+}
+
+export type AdminGameStatus = "approved" | "pending" | "rejected";
+
+export interface AdminGameRecord {
+  id: string;
+  slug: string;
+  title: string;
+  thai_title: string | null;
+  developer: string | null;
+  tagline: string | null;
+  description: string | null;
+  play_url: string | null;
+  cover_image_url: string | null;
+  cover_image: string | null;
+  status: AdminGameStatus;
+  has_in_game_purchases: boolean;
+  is_ai_assisted: boolean;
+  is_featured: boolean;
+  created_at: string;
+}
+
+export interface AdminGameFormInput {
+  id?: string;
+  slug?: string;
+  title: string;
+  developer: string;
+  playUrl: string;
+  coverImageUrl: string;
+  description: string;
+  status: AdminGameStatus;
+  hasInGamePurchases: boolean;
+  isAiAssisted: boolean;
+  isFeatured: boolean;
+}
+
+// Explicit column list (excludes revoked private columns `file_key` and `contact_info`)
+const ADMIN_GAME_SELECT = [
+  "id",
+  "slug",
+  "title",
+  "thai_title",
+  "developer",
+  "tagline",
+  "description",
+  "play_url",
+  "cover_image_url",
+  "cover_image",
+  "status",
+  "has_in_game_purchases",
+  "is_ai_assisted",
+  "is_featured",
+  "created_at",
+].join(",");
+
+/**
+ * Automatically converts Google Drive share URLs into direct renderable image URLs.
+ */
+export function normalizeCoverImageUrl(raw: string): string {
+  const clean = raw.trim();
+  if (!clean) return "";
+
+  const fileMatch = clean.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (fileMatch?.[1]) {
+    return `https://lh3.googleusercontent.com/d/${fileMatch[1]}`;
+  }
+
+  const openMatch = clean.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+  if (openMatch?.[1]) {
+    return `https://lh3.googleusercontent.com/d/${openMatch[1]}`;
+  }
+
+  return clean;
+}
+
+export function generateGameSlug(title: string): string {
+  const ascii = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  const suffix = Math.random().toString(36).slice(2, 6);
+  if (ascii.length >= 3) {
+    return `${ascii}-${suffix}`;
+  }
+  return `siam-game-${Date.now().toString(36).slice(-5)}-${suffix}`;
+}
+
+export async function fetchAllGamesForAdmin(): Promise<{
+  games: AdminGameRecord[];
+  error: string | null;
+}> {
+  const supabase = getBrowserSupabaseClient();
+  if (!supabase) {
+    return { games: [], error: "Supabase ยังไม่ได้ตั้งค่า" };
+  }
+
+  const { data, error } = await supabase
+    .from("games")
+    .select(ADMIN_GAME_SELECT)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    return { games: [], error: error.message };
+  }
+
+  return {
+    games: (data ?? []) as unknown as AdminGameRecord[],
+    error: null,
+  };
+}
+
+export async function saveAdminGame(input: AdminGameFormInput): Promise<{
+  game: AdminGameRecord | null;
+  error: string | null;
+}> {
+  const supabase = getBrowserSupabaseClient();
+  if (!supabase) {
+    return { game: null, error: "Supabase ยังไม่ได้ตั้งค่า" };
+  }
+
+  const title = input.title.trim();
+  const developer = input.developer.trim() || "Thai Indie Dev";
+  const playUrl = input.playUrl.trim();
+  const coverUrl = normalizeCoverImageUrl(input.coverImageUrl);
+  const description = input.description.trim();
+  const tagline =
+    description.length > 140
+      ? `${description.slice(0, 137)}...`
+      : description || "เกมอินดี้ฝีมือคนไทย เล่นฟรีบนเบราว์เซอร์ผ่านพอร์ทัล SIAM";
+
+  const badges = ["THAI DEV", "WebGL", "NEW"];
+  if (input.isAiAssisted) badges.push("AI-ASSISTED");
+
+  const categories = ["WebGL Demo", "Free"];
+  if (input.isAiAssisted) categories.push("AI-Assisted");
+
+  const payload = {
+    title,
+    thai_title: title,
+    developer,
+    tagline,
+    description,
+    play_url: playUrl,
+    webgl_demo_url: playUrl,
+    cover_image_url: coverUrl,
+    cover_image: coverUrl,
+    banner_image: coverUrl,
+    status: input.status,
+    has_webgl_demo: true,
+    has_in_game_purchases: input.hasInGamePurchases,
+    is_ai_assisted: input.isAiAssisted,
+    is_featured: input.isFeatured,
+    platforms: ["WebGL"],
+    categories,
+    badges,
+    price_thb: 0,
+  };
+
+  if (input.id) {
+    const { data, error } = await supabase
+      .from("games")
+      .update(payload)
+      .eq("id", input.id)
+      .select(ADMIN_GAME_SELECT)
+      .single();
+
+    if (error) {
+      return { game: null, error: error.message };
+    }
+    return { game: data as unknown as AdminGameRecord, error: null };
+  }
+
+  const slug = input.slug?.trim() || generateGameSlug(title);
+  const { data, error } = await supabase
+    .from("games")
+    .insert({ ...payload, slug })
+    .select(ADMIN_GAME_SELECT)
+    .single();
+
+  if (error) {
+    return { game: null, error: error.message };
+  }
+  return { game: data as unknown as AdminGameRecord, error: null };
+}
+
+export async function updateAdminGameStatus(
+  id: string,
+  status: AdminGameStatus
+): Promise<{ error: string | null }> {
+  const supabase = getBrowserSupabaseClient();
+  if (!supabase) return { error: "Supabase ยังไม่ได้ตั้งค่า" };
+
+  const { error } = await supabase
+    .from("games")
+    .update({ status })
+    .eq("id", id);
+
+  return { error: error ? error.message : null };
+}
+
+export async function deleteAdminGame(
+  id: string
+): Promise<{ error: string | null }> {
+  const supabase = getBrowserSupabaseClient();
+  if (!supabase) return { error: "Supabase ยังไม่ได้ตั้งค่า" };
+
+  const { error } = await supabase.from("games").delete().eq("id", id);
+  return { error: error ? error.message : null };
+}
