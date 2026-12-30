@@ -46,6 +46,9 @@ export function Footer() {
               <Link href="/submit" className="transition-colors hover:text-[#D4AF37]">
                 ส่งเกม
               </Link>
+              <Link href="/terms" className="transition-colors hover:text-[#FAFAFA]">
+                นโยบายคุ้มครองนักพัฒนา
+              </Link>
             </nav>
 
             <SupportCoffeeButton variant="footer" />
@@ -54,7 +57,13 @@ export function Footer() {
 
         <div className="mt-6 flex flex-col items-start justify-between gap-2 border-t border-[#27272A]/80 pt-5 text-[11px] text-[#71717A] sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} SIAM (สยาม). Built for Thai Indie Developers.</p>
-          <p>0% GP Beta • PromptPay QR • WebGL Ready</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/terms" className="transition-colors hover:text-[#FAFAFA]">
+              ข้อตกลงและนโยบายคุ้มครองนักพัฒนา
+            </Link>
+            <span>•</span>
+            <span>0% GP Beta • PromptPay QR • WebGL Ready</span>
+          </div>
         </div>
       </div>
     </footer>

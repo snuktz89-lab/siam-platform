@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink, Check, ArrowLeft } from "lucide-react";
+import { ExternalLink, Check, ArrowLeft, Shield } from "lucide-react";
 import { SupportCoffeeButton } from "@/components/SupportCoffeeButton";
 
 export const metadata: Metadata = {
@@ -67,6 +67,22 @@ export default function SubmitGamePage() {
           นักพัฒนาสามารถร่วม <span className="text-[#FAFAFA]">&ldquo;เลี้ยงกาแฟทีมพัฒนา&rdquo;</span>{" "}
           ได้ตามความสมัครใจ
         </p>
+
+        {/* Developer Protection Summary Banner */}
+        <div className="mt-5 flex flex-col justify-between gap-2 rounded-[2px] border border-[#27272A] bg-[#09090B] px-4 py-3 text-xs sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2 text-[#D4D4D8]">
+            <Shield className="h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
+            <span>
+              ไม่นำผลงานไปฝึก AI · รับเฉพาะไฟล์ Build พร้อมเล่น · สแกนไวรัสทุกเกมก่อนลงสโตร์
+            </span>
+          </div>
+          <Link
+            href="/terms"
+            className="shrink-0 font-semibold text-[#D4AF37] hover:underline"
+          >
+            อ่านนโยบายคุ้มครองนักพัฒนา →
+          </Link>
+        </div>
 
         {/* Google Form CTA + Support Coffee */}
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
