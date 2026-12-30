@@ -16,6 +16,7 @@ import {
   Lock,
 } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
+import { CoverImageInput } from "@/components/CoverImageInput";
 import {
   ADMIN_EMAIL,
   deleteAdminGame,
@@ -67,6 +68,7 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [busyRowId, setBusyRowId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [previewFailedUrl, setPreviewFailedUrl] = useState<string | null>(null);
 
   const loadGames = useCallback(async () => {
     setLoadingList(true);
@@ -232,6 +234,7 @@ export default function AdminPage() {
   }
 
   const previewCover = normalizeCoverImageUrl(form.coverImageUrl);
+  const showPreviewError = Boolean(previewCover) && previewFailedUrl === previewCover;
   const pendingCount = games.filter((g) => g.status === "pending").length;
   const approvedCount = games.filter((g) => g.status === "approved").length;
   const visibleGames = games.filter((g) => {
@@ -344,7 +347,10 @@ export default function AdminPage() {
               </label>
               <input
                 id="admin-play-url"
-                type="url"
+                type="text"
+                inputMode="url"
+                autoComplete="off"
+                spellCheck={false}
                 value={form.playUrl}
                 onChange={(e) => setForm((f) => ({ ...f, playUrl: e.target.value }))}
                 placeholder="https://your-game.itch.io/... หรือ https://..."
@@ -352,24 +358,17 @@ export default function AdminPage() {
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="admin-cover-url"
-                className="block text-[11px] font-semibold text-[#A1A1AA]"
-              >
-                ลิงก์ภาพปก 16:9 (`cover_image_url` — รองรับลิงก์ Google Drive อัตโนมัติ)
-              </label>
-              <input
-                id="admin-cover-url"
-                type="url"
-                value={form.coverImageUrl}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, coverImageUrl: e.target.value }))
-                }
-                placeholder="https://... หรือลิงก์แชร์ Google Drive"
-                className="mt-1 h-9 w-full rounded-[2px] border border-[#27272A] bg-[#09090B] px-3 text-xs text-[#FAFAFA] placeholder-[#52525B] focus:border-[#52525B] focus:outline-none"
-              />
-            </div>
+            <CoverImageInput
+              id="admin-cover-url"
+              label="ภาพปก 16:9 (`cover_image_url`)"
+              labelClassName="block text-[11px] font-semibold text-[#A1A1AA]"
+              value={form.coverImageUrl}
+              onChange={(nextUrl) => {
+                setPreviewFailedUrl(null);
+                setForm((f) => ({ ...f, coverImageUrl: nextUrl }));
+              }}
+              onStatusMessage={(msg) => showToast(msg)}
+            />
 
             <div>
               <label
@@ -435,15 +434,23 @@ export default function AdminPage() {
                 ตัวอย่างภาพปก (16:9)
               </p>
               <div className="mt-1 aspect-video w-full overflow-hidden rounded-[2px] border border-[#27272A] bg-[#09090B]">
-                {previewCover ? (
+                {previewCover && !showPreviewError ? (
                   <img
                     src={previewCover}
                     alt="ตัวอย่างภาพปก"
+                    onError={() => setPreviewFailedUrl(previewCover)}
                     className="h-full w-full object-cover"
                   />
+                ) : showPreviewError ? (
+                  <div className="flex h-full flex-col items-center justify-center gap-1 px-4 text-center text-[11px] text-amber-300">
+                    <span>โหลดภาพจากลิงก์นี้ไม่ได้</span>
+                    <span className="text-[#A1A1AA]">
+                      ลองกด &ldquo;อัปโหลดรูป&rdquo; หรือ Ctrl+V รูปภาพแทนได้เลย
+                    </span>
+                  </div>
                 ) : (
                   <div className="flex h-full items-center justify-center text-xs text-[#52525B]">
-                    วางลิงก์ภาพปกเพื่อดูตัวอย่าง
+                    วางลิงก์หรืออัปโหลดภาพปกเพื่อดูตัวอย่าง
                   </div>
                 )}
               </div>

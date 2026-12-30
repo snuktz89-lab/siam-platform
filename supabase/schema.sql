@@ -296,7 +296,45 @@ create policy "Users can remove games from own library"
   using ((select auth.uid()) = user_id);
 
 -- =============================================================================
--- 6. PRIVATE STORAGE BUCKET FOR PROMPTPAY SLIPS (Optional - run once)
+-- 6. PUBLIC STORAGE BUCKET FOR GAME COVERS (Max 5MB, Images Only)
+-- =============================================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'game-covers',
+  'game-covers',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+)
+on conflict (id) do update
+set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Public can view game covers" on storage.objects;
+create policy "Public can view game covers"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'game-covers');
+
+drop policy if exists "Anyone can upload game covers" on storage.objects;
+create policy "Anyone can upload game covers"
+  on storage.objects for insert
+  to anon, authenticated
+  with check (bucket_id = 'game-covers');
+
+drop policy if exists "Admin can delete game covers" on storage.objects;
+create policy "Admin can delete game covers"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id = 'game-covers'
+    and lower(coalesce((select auth.jwt() ->> 'email'), '')) = 'snuktz89@gmail.com'
+  );
+
+-- =============================================================================
+-- 7. PRIVATE STORAGE BUCKET FOR PROMPTPAY SLIPS (Optional - run once)
 -- =============================================================================
 -- insert into storage.buckets (id, name, public)
 -- values ('payment-slips', 'payment-slips', false)

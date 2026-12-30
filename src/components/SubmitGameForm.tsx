@@ -6,6 +6,7 @@ import { Send, Check, Loader2, Shield, RotateCcw } from "lucide-react";
 import { getBrowserSupabaseClient } from "@/lib/supabase";
 import { generateGameSlug, normalizeCoverImageUrl } from "@/lib/admin";
 import { useStore } from "@/components/StoreProvider";
+import { CoverImageInput } from "@/components/CoverImageInput";
 
 interface SubmitState {
   title: string;
@@ -44,8 +45,10 @@ export function SubmitGameForm() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submittedTitle, setSubmittedTitle] = useState<string | null>(null);
+  const [previewFailedUrl, setPreviewFailedUrl] = useState<string | null>(null);
 
   const previewCover = normalizeCoverImageUrl(form.coverImageUrl);
+  const showPreviewError = Boolean(previewCover) && previewFailedUrl === previewCover;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -296,7 +299,10 @@ export function SubmitGameForm() {
             </label>
             <input
               id="submit-play-url"
-              type="url"
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
               required
               value={form.playUrl}
               onChange={(e) => setForm((f) => ({ ...f, playUrl: e.target.value }))}
@@ -305,24 +311,16 @@ export function SubmitGameForm() {
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="submit-cover"
-              className="block text-xs font-semibold text-[#FAFAFA]"
-            >
-              ลิงก์ภาพปก Key Art (อัตราส่วน 16:9)
-            </label>
-            <input
-              id="submit-cover"
-              type="url"
-              value={form.coverImageUrl}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, coverImageUrl: e.target.value }))
-              }
-              placeholder="https://... หรือลิงก์แชร์ Google Drive (เปิดสิทธิ์ Anyone with the link)"
-              className="mt-1.5 h-9 w-full rounded-[2px] border border-[#27272A] bg-[#09090B] px-3 text-xs text-[#FAFAFA] placeholder-[#52525B] focus:border-[#52525B] focus:outline-none"
-            />
-          </div>
+          <CoverImageInput
+            id="submit-cover"
+            label="ภาพปก Key Art (อัตราส่วน 16:9)"
+            value={form.coverImageUrl}
+            onChange={(nextUrl) => {
+              setPreviewFailedUrl(null);
+              setForm((f) => ({ ...f, coverImageUrl: nextUrl }));
+            }}
+            onStatusMessage={(msg) => showToast(msg)}
+          />
 
           <div>
             <label
@@ -397,15 +395,23 @@ export function SubmitGameForm() {
                 ตัวอย่างภาพปก (16:9)
               </p>
               <div className="mt-1.5 aspect-video w-full overflow-hidden rounded-[2px] border border-[#27272A] bg-[#09090B]">
-                {previewCover ? (
+                {previewCover && !showPreviewError ? (
                   <img
                     src={previewCover}
                     alt="ตัวอย่างภาพปก"
+                    onError={() => setPreviewFailedUrl(previewCover)}
                     className="h-full w-full object-cover"
                   />
+                ) : showPreviewError ? (
+                  <div className="flex h-full flex-col items-center justify-center gap-1 px-4 text-center text-[11px] text-amber-300">
+                    <span>โหลดภาพจากลิงก์นี้ไม่ได้ (อาจไม่ใช่ลิงก์ไฟล์รูปตรง)</span>
+                    <span className="text-[#A1A1AA]">
+                      ลองกดปุ่ม &ldquo;อัปโหลดรูป&rdquo; หรือ Ctrl+V รูปภาพแทนได้เลย
+                    </span>
+                  </div>
                 ) : (
                   <div className="flex h-full items-center justify-center px-4 text-center text-[11px] text-[#52525B]">
-                    วางลิงก์ภาพปก 16:9 เพื่อดูตัวอย่างก่อนส่ง
+                    วางลิงก์ภาพปก 16:9 หรืออัปโหลดรูปเพื่อดูตัวอย่าง
                   </div>
                 )}
               </div>

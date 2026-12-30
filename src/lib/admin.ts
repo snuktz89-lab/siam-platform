@@ -73,12 +73,72 @@ export function normalizeCoverImageUrl(raw: string): string {
     return `https://lh3.googleusercontent.com/d/${fileMatch[1]}`;
   }
 
-  const openMatch = clean.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+  const openMatch = clean.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]+)/);
   if (openMatch?.[1]) {
     return `https://lh3.googleusercontent.com/d/${openMatch[1]}`;
   }
 
   return clean;
+}
+
+const MAX_COVER_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+
+/**
+ * Uploads a cover image file (or clipboard-pasted image) directly to the
+ * public Supabase Storage bucket `game-covers` and returns its public URL.
+ */
+export async function uploadGameCoverImage(
+  file: File
+): Promise<{ url: string | null; error: string | null }> {
+  const supabase = getBrowserSupabaseClient();
+  if (!supabase) {
+    return { url: null, error: "Supabase ยังไม่ได้ตั้งค่า" };
+  }
+
+  const mime = file.type || "image/png";
+  if (!ALLOWED_IMAGE_TYPES.has(mime)) {
+    return {
+      url: null,
+      error: "รองรับเฉพาะไฟล์รูปภาพ JPG, PNG, WebP หรือ GIF เท่านั้น",
+    };
+  }
+  if (file.size > MAX_COVER_BYTES) {
+    return { url: null, error: "ขนาดไฟล์รูปภาพต้องไม่เกิน 5 MB" };
+  }
+
+  const ext =
+    mime === "image/jpeg"
+      ? "jpg"
+      : mime === "image/webp"
+        ? "webp"
+        : mime === "image/gif"
+          ? "gif"
+          : "png";
+  const uniqueName = `covers/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from("game-covers")
+    .upload(uniqueName, file, {
+      contentType: mime,
+      cacheControl: "31536000",
+      upsert: false,
+    });
+
+  if (uploadError) {
+    return { url: null, error: uploadError.message };
+  }
+
+  const { data } = supabase.storage
+    .from("game-covers")
+    .getPublicUrl(uniqueName);
+
+  return { url: data.publicUrl, error: null };
 }
 
 export function generateGameSlug(title: string): string {
