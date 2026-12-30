@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
-import type { User } from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { AuthUser, OrderStatus, Platform } from "@/types/game";
 
 /**
@@ -23,17 +23,15 @@ export function getDataSourceMode(): "supabase" | "mock" {
   return supabaseConfig.isConfigured ? "supabase" : "mock";
 }
 
-type BrowserSupabaseClient = ReturnType<typeof createBrowserClient>;
+let browserClient: SupabaseClient | null = null;
 
-let browserClient: BrowserSupabaseClient | null = null;
-
-export function getBrowserSupabaseClient(): BrowserSupabaseClient | null {
+export function getBrowserSupabaseClient(): SupabaseClient | null {
   if (!supabaseConfig.isConfigured) return null;
   if (!browserClient) {
     browserClient = createBrowserClient(
       supabaseConfig.url,
       supabaseConfig.anonKey
-    );
+    ) as unknown as SupabaseClient;
   }
   return browserClient;
 }
