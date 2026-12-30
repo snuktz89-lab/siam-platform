@@ -122,7 +122,7 @@ export function HomeClient() {
       <section aria-label="เกมแนะนำ" className="relative">
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           {/* Main 16:9 Key Art Stage */}
-          <div className="group relative overflow-hidden rounded-[2px] bg-[#141416] lg:col-span-9">
+          <div className="group relative overflow-hidden rounded-[2px] bg-[#121215] lg:col-span-9">
             <div className="relative aspect-[16/10] w-full sm:aspect-video">
               <img
                 key={currentHero.id}
@@ -168,7 +168,7 @@ export function HomeClient() {
                 </div>
 
                 <Link href={`/games/${currentHero.slug}`} className="group/title block">
-                  <h1 className="text-2xl font-bold tracking-tight text-[#FAFAFA] transition-colors group-hover/title:text-[#D4AF37] sm:text-4xl">
+                  <h1 className="text-2xl font-bold tracking-tight text-[#FAFAFA] transition-colors group-hover/title:text-[#FF5A1F] sm:text-4xl">
                     {currentHero.title}
                   </h1>
                   <p className="mt-0.5 text-xs font-medium text-[#A1A1AA] sm:text-sm">
@@ -186,7 +186,7 @@ export function HomeClient() {
                     <button
                       type="button"
                       onClick={() => openWebGLDemo(currentHero)}
-                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#D4AF37] px-4 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E5C158] sm:px-5 sm:py-2.5 sm:text-sm"
+                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-4 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:px-5 sm:py-2.5 sm:text-sm"
                     >
                       <Play className="h-3.5 w-3.5 fill-current" />
                       <span>เล่น Demo (WebGL)</span>
@@ -198,16 +198,16 @@ export function HomeClient() {
                       href="/library"
                       className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#27272A] px-4 py-2 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#3F3F46] sm:px-5 sm:py-2.5 sm:text-sm"
                     >
-                      <Check className="h-3.5 w-3.5 text-[#D4AF37]" />
+                      <Check className="h-3.5 w-3.5 text-[#FF5A1F]" />
                       <span>เปิดในคลังเกม</span>
                     </Link>
                   ) : (
                     <button
                       type="button"
                       onClick={handleHeroBuy}
-                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#141416]/90 px-4 py-2 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#27272A] sm:px-5 sm:py-2.5 sm:text-sm"
+                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#121215]/90 px-4 py-2 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#27272A] sm:px-5 sm:py-2.5 sm:text-sm"
                     >
-                      <ShoppingBag className="h-3.5 w-3.5 text-[#D4AF37]" />
+                      <ShoppingBag className="h-3.5 w-3.5 text-[#FF5A1F]" />
                       <span>
                         {currentHero.priceTHB === 0
                           ? "รับเกมฟรี"
@@ -239,8 +239,8 @@ export function HomeClient() {
                   onClick={() => setHeroIndex(idx)}
                   className={`group flex flex-1 items-center gap-2.5 rounded-[2px] border-l-2 p-2 text-left transition-colors ${
                     active
-                      ? "border-[#D4AF37] bg-[#1C1C20]"
-                      : "border-transparent bg-[#141416] hover:bg-[#1A1A1E]"
+                      ? "border-[#FF5A1F] bg-[#1C1C20]"
+                      : "border-transparent bg-[#121215] hover:bg-[#1A1A1E]"
                   }`}
                 >
                   <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-[2px] bg-[#09090B]">
@@ -263,7 +263,7 @@ export function HomeClient() {
                     </p>
                     <p
                       className={`mt-1 text-xs font-bold tabular-nums ${
-                        game.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#D4AF37]"
+                        game.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#FF5A1F]"
                       }`}
                     >
                       {formatPriceTHB(game.priceTHB)}
@@ -289,8 +289,8 @@ export function HomeClient() {
                   onClick={() => handleCategoryClick(cat.id)}
                   className={`shrink-0 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
-                      ? "bg-[#D4AF37] text-[#09090B]"
-                      : "bg-[#141416] text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-[#FAFAFA]"
+                      ? "bg-[#FF5A1F] text-[#09090B]"
+                      : "bg-[#121215] text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-[#FAFAFA]"
                   }`}
                 >
                   {cat.label}
@@ -306,7 +306,7 @@ export function HomeClient() {
 
         {/* Active Search Indicator */}
         {searchQuery.trim() && (
-          <div className="mt-3 flex items-center justify-between rounded-[2px] bg-[#141416] px-3 py-2 text-xs">
+          <div className="mt-3 flex items-center justify-between rounded-[2px] bg-[#121215] px-3 py-2 text-xs">
             <span className="text-[#A1A1AA]">
               คำค้นหา:{" "}
               <strong className="text-[#FAFAFA]">&ldquo;{searchQuery}&rdquo;</strong>
@@ -329,7 +329,7 @@ export function HomeClient() {
             ))}
           </div>
         ) : (
-          <div className="mt-6 flex flex-col items-center justify-center rounded-[2px] bg-[#141416] px-6 py-12 text-center">
+          <div className="mt-6 flex flex-col items-center justify-center rounded-[2px] bg-[#121215] px-6 py-12 text-center">
             <SearchX className="h-8 w-8 text-[#A1A1AA]" />
             <p className="mt-2.5 text-sm font-semibold text-[#FAFAFA]">
               ไม่พบเกมที่ตรงกับเงื่อนไข
@@ -340,7 +340,7 @@ export function HomeClient() {
                 setSearchQuery("");
                 handleCategoryClick("All");
               }}
-              className="mt-4 rounded-[2px] bg-[#D4AF37] px-4 py-2 text-xs font-bold text-[#09090B] hover:bg-[#E5C158]"
+              className="mt-4 rounded-[2px] bg-[#FF5A1F] px-4 py-2 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
             >
               แสดงเกมทั้งหมด
             </button>
@@ -349,10 +349,10 @@ export function HomeClient() {
       </section>
 
       {/* COMPACT DEVELOPER CALLOUT STRIP */}
-      <section className="mt-10 flex flex-col items-start justify-between gap-4 rounded-[2px] border-l-2 border-[#D4AF37] bg-[#141416] p-5 sm:flex-row sm:items-center">
+      <section className="mt-10 flex flex-col items-start justify-between gap-4 rounded-[2px] border-l-2 border-[#FF5A1F] bg-[#121215] p-5 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-base font-bold text-[#FAFAFA] sm:text-lg">
-            วางขายเกมอินดี้ของคุณบน <span className="text-[#D4AF37]">SIAM</span> — ค่าแรกเข้า 0 บาท
+            วางขายเกมอินดี้ของคุณบน <span className="text-[#FF5A1F]">SIAM</span> — ค่าแรกเข้า 0 บาท
           </h2>
           <p className="mt-1 text-xs text-[#A1A1AA] sm:text-sm">
             ช่วงเปิดตัว 0% GP นักพัฒนารับเต็ม 100% รองรับ PromptPay และพื้นที่ฝัง WebGL Demo ให้ผู้เล่นลองก่อนซื้อ
@@ -360,7 +360,7 @@ export function HomeClient() {
         </div>
         <Link
           href="/submit"
-          className="inline-flex shrink-0 items-center rounded-[2px] bg-[#D4AF37] px-4 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E5C158] sm:text-sm"
+          className="inline-flex shrink-0 items-center rounded-[2px] bg-[#FF5A1F] px-4 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:text-sm"
         >
           ส่งเกมลงสโตร์
         </Link>

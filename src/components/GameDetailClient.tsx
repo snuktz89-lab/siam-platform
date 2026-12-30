@@ -133,7 +133,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
 
             <div className="text-xs text-[#A1A1AA]">
               คะแนนรีวิว{" "}
-              <strong className="font-bold text-[#D4AF37]">
+              <strong className="font-bold text-[#FF5A1F]">
                 {game.rating.toFixed(1)}/5.0
               </strong>{" "}
               ({game.reviewCount} รีวิว)
@@ -149,7 +149,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
           <div className="space-y-6 lg:col-span-8">
             {/* Screenshot Gallery */}
             <section aria-label="ภาพตัวอย่างเกม">
-              <div className="relative aspect-video w-full overflow-hidden rounded-[2px] bg-[#141416]">
+              <div className="relative aspect-video w-full overflow-hidden rounded-[2px] bg-[#121215]">
                 <img
                   src={activeShot.url}
                   alt={activeShot.caption}
@@ -163,7 +163,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                   <button
                     type="button"
                     onClick={() => openWebGLDemo(game)}
-                    className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-[2px] bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-[#09090B] hover:bg-[#E5C158]"
+                    className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 py-1.5 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" />
                     <span>เล่น Demo</span>
@@ -182,7 +182,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                         onClick={() => setSelectedShotIdx(idx)}
                         className={`relative aspect-video overflow-hidden rounded-[2px] transition-opacity ${
                           active
-                            ? "ring-2 ring-[#D4AF37]"
+                            ? "ring-2 ring-[#FF5A1F]"
                             : "opacity-65 hover:opacity-100"
                         }`}
                       >
@@ -200,7 +200,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
 
             {/* AI-Assisted Disclosure */}
             {game.isAIAssisted && game.aiDisclosure && (
-              <section className="rounded-[2px] border-l-2 border-[#A1A1AA] bg-[#141416] p-4">
+              <section className="rounded-[2px] border-l-2 border-[#A1A1AA] bg-[#121215] p-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-[#FAFAFA]">
                   AI-Assisted Disclosure
                 </h2>
@@ -211,7 +211,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
             )}
 
             {/* About */}
-            <section className="rounded-[2px] bg-[#141416] p-5">
+            <section className="rounded-[2px] bg-[#121215] p-5">
               <h2 className="text-sm font-bold uppercase tracking-wider text-[#FAFAFA]">
                 เกี่ยวกับเกมนี้
               </h2>
@@ -228,7 +228,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                     key={item}
                     className="flex items-start gap-2 text-xs leading-relaxed text-[#D4D4D8] sm:text-sm"
                   >
-                    <span className="mt-1.5 h-1 w-1 shrink-0 bg-[#D4AF37]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 bg-[#FF5A1F]" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -236,7 +236,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
             </section>
 
             {/* System Requirements */}
-            <section className="rounded-[2px] bg-[#141416] p-5">
+            <section className="rounded-[2px] bg-[#121215] p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#27272A] pb-3">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#FAFAFA]">
                   ความต้องการของระบบ
@@ -248,7 +248,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                     onClick={() => setReqTab("minimum")}
                     className={`rounded-[2px] px-2.5 py-1 transition-colors ${
                       reqTab === "minimum"
-                        ? "bg-[#D4AF37] text-[#09090B]"
+                        ? "bg-[#FF5A1F] text-[#09090B]"
                         : "bg-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]"
                     }`}
                   >
@@ -259,7 +259,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                     onClick={() => setReqTab("recommended")}
                     className={`rounded-[2px] px-2.5 py-1 transition-colors ${
                       reqTab === "recommended"
-                        ? "bg-[#D4AF37] text-[#09090B]"
+                        ? "bg-[#FF5A1F] text-[#09090B]"
                         : "bg-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]"
                     }`}
                   >
@@ -285,12 +285,12 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
             </section>
 
             {/* Reviews */}
-            <section className="rounded-[2px] bg-[#141416] p-5">
+            <section className="rounded-[2px] bg-[#121215] p-5">
               <div className="flex items-center justify-between border-b border-[#27272A] pb-3">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#FAFAFA]">
                   รีวิวผู้เล่น ({reviews.length})
                 </h2>
-                <span className="text-xs font-semibold text-[#D4AF37]">
+                <span className="text-xs font-semibold text-[#FF5A1F]">
                   {game.rating.toFixed(1)} / 5.0
                 </span>
               </div>
@@ -334,7 +334,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                   <button
                     type="submit"
                     disabled={!reviewText.trim()}
-                    className="rounded-[2px] bg-[#D4AF37] px-3.5 py-1.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E5C158] disabled:cursor-not-allowed disabled:bg-[#27272A] disabled:text-[#71717A]"
+                    className="rounded-[2px] bg-[#FF5A1F] px-3.5 py-1.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] disabled:cursor-not-allowed disabled:bg-[#27272A] disabled:text-[#71717A]"
                   >
                     โพสต์รีวิว
                   </button>
@@ -361,7 +361,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                       <span
                         className={`rounded-[2px] px-2 py-0.5 text-[11px] font-semibold ${
                           rev.recommended
-                            ? "bg-[#27272A] text-[#D4AF37]"
+                            ? "bg-[#27272A] text-[#FF5A1F]"
                             : "bg-[#27272A] text-[#A1A1AA]"
                         }`}
                       >
@@ -380,7 +380,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
           {/* RIGHT COLUMN (4 cols): Sticky Action Box */}
           <aside className="lg:col-span-4">
             <div className="sticky top-20 space-y-4">
-              <div className="rounded-[2px] bg-[#141416] p-4">
+              <div className="rounded-[2px] bg-[#121215] p-4">
                 <div className="aspect-video w-full overflow-hidden rounded-[2px] bg-[#09090B]">
                   <img
                     src={game.coverImage}
@@ -394,7 +394,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                   <span className="text-xs text-[#A1A1AA]">ราคา</span>
                   <div className="flex items-center gap-2">
                     {discountPercent && (
-                      <span className="rounded-[2px] bg-[#D4AF37] px-1.5 py-0.5 text-xs font-bold text-[#09090B]">
+                      <span className="rounded-[2px] bg-[#FF5A1F] px-1.5 py-0.5 text-xs font-bold text-[#09090B]">
                         -{discountPercent}%
                       </span>
                     )}
@@ -405,7 +405,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                     )}
                     <span
                       className={`text-2xl font-bold tabular-nums ${
-                        game.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#D4AF37]"
+                        game.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#FF5A1F]"
                       }`}
                     >
                       {formatPriceTHB(game.priceTHB)}
@@ -418,7 +418,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                   {owned ? (
                     <>
                       <div className="flex items-center gap-2 rounded-[2px] bg-[#09090B] px-3 py-2 text-xs font-medium text-[#FAFAFA]">
-                        <Check className="h-3.5 w-3.5 text-[#D4AF37]" />
+                        <Check className="h-3.5 w-3.5 text-[#FF5A1F]" />
                         <span>
                           อยู่ในคลังเกมแล้ว
                           {libraryEntry?.status === "pending_verification"
@@ -430,7 +430,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                         <button
                           type="button"
                           onClick={handleDownloadClick}
-                          className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#D4AF37] px-4 py-2.5 text-xs font-bold text-[#09090B] hover:bg-[#E5C158] sm:text-sm"
+                          className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#FF5A1F] px-4 py-2.5 text-xs font-bold text-[#09090B] hover:bg-[#E04810] sm:text-sm"
                         >
                           <Download className="h-4 w-4" />
                           <span>ดาวน์โหลด ({game.fileSize})</span>
@@ -447,7 +447,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                     <button
                       type="button"
                       onClick={handlePurchaseOrClaim}
-                      className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#D4AF37] px-4 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E5C158] sm:text-sm"
+                      className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#FF5A1F] px-4 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:text-sm"
                     >
                       <ShoppingBag className="h-4 w-4" />
                       <span>
@@ -464,7 +464,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                       onClick={() => openWebGLDemo(game)}
                       className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#27272A] px-4 py-2.5 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#3F3F46] sm:text-sm"
                     >
-                      <Play className="h-3.5 w-3.5 fill-current text-[#D4AF37]" />
+                      <Play className="h-3.5 w-3.5 fill-current text-[#FF5A1F]" />
                       <span>เล่น Demo บนเว็บ (WebGL)</span>
                     </button>
                   )}
@@ -506,7 +506,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
 
               {/* Related Games */}
               {relatedGames.length > 0 && (
-                <div className="rounded-[2px] bg-[#141416] p-4">
+                <div className="rounded-[2px] bg-[#121215] p-4">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">
                     เกมอื่นในสโตร์
                   </h3>
@@ -523,7 +523,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                           className="aspect-video w-20 shrink-0 rounded-[2px] object-cover"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-[#FAFAFA] group-hover:text-[#D4AF37]">
+                          <p className="truncate text-xs font-semibold text-[#FAFAFA] group-hover:text-[#FF5A1F]">
                             {rel.title}
                           </p>
                           <p className="truncate text-[11px] text-[#A1A1AA]">
@@ -531,7 +531,7 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                           </p>
                           <p
                             className={`mt-0.5 text-xs font-bold tabular-nums ${
-                              rel.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#D4AF37]"
+                              rel.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#FF5A1F]"
                             }`}
                           >
                             {formatPriceTHB(rel.priceTHB)}

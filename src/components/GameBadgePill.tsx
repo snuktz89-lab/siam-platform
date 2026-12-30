@@ -15,7 +15,7 @@ export function GameBadgePill({ badge, size = "sm" }: GameBadgePillProps) {
     case "NEW":
       return (
         <span
-          className={`inline-flex items-center rounded-[2px] bg-[#D4AF37] font-bold uppercase tracking-wider text-[#09090B] ${sizeClass}`}
+          className={`inline-flex items-center rounded-[2px] bg-[#FF5A1F] font-bold uppercase tracking-wider text-[#09090B] ${sizeClass}`}
         >
           NEW
         </span>
@@ -23,7 +23,7 @@ export function GameBadgePill({ badge, size = "sm" }: GameBadgePillProps) {
     case "THAI DEV":
       return (
         <span
-          className={`inline-flex items-center rounded-[2px] bg-[#09090B]/88 font-semibold uppercase tracking-wider text-[#D4AF37] ${sizeClass}`}
+          className={`inline-flex items-center rounded-[2px] bg-[#09090B]/88 font-semibold uppercase tracking-wider text-[#FF5A1F] ${sizeClass}`}
         >
           THAI DEV
         </span>

@@ -36,7 +36,7 @@ export default function LibraryPage() {
 
         <Link
           href="/"
-          className="inline-flex items-center self-start rounded-[2px] bg-[#141416] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#27272A] sm:self-auto"
+          className="inline-flex items-center self-start rounded-[2px] bg-[#121215] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#27272A] sm:self-auto"
         >
           สำรวจเกมเพิ่ม
         </Link>
@@ -48,7 +48,7 @@ export default function LibraryPage() {
           {items.map(({ entry, game }) => (
             <article
               key={entry.gameId}
-              className="store-card flex flex-col overflow-hidden rounded-[2px] bg-[#141416]"
+              className="store-card flex flex-col overflow-hidden rounded-[2px] bg-[#121215]"
             >
               {/* 16:9 Art */}
               <div className="relative aspect-video w-full overflow-hidden bg-[#09090B]">
@@ -64,11 +64,11 @@ export default function LibraryPage() {
                 <div className="absolute left-2 top-2">
                   {entry.status === "verified" ? (
                     <span className="inline-flex items-center gap-1 rounded-[2px] bg-[#09090B]/88 px-2 py-0.5 text-[10px] font-semibold text-[#FAFAFA]">
-                      <Check className="h-3 w-3 text-[#D4AF37]" />
+                      <Check className="h-3 w-3 text-[#FF5A1F]" />
                       พร้อมเล่น
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-[2px] bg-[#09090B]/88 px-2 py-0.5 text-[10px] font-semibold text-[#D4AF37]">
+                    <span className="inline-flex items-center gap-1 rounded-[2px] bg-[#09090B]/88 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A1F]">
                       <Clock className="h-3 w-3" />
                       รอตรวจสลิป
                     </span>
@@ -82,7 +82,7 @@ export default function LibraryPage() {
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/games/${game.slug}`}
-                      className="line-clamp-1 text-sm font-bold text-[#FAFAFA] hover:text-[#D4AF37]"
+                      className="line-clamp-1 text-sm font-bold text-[#FAFAFA] hover:text-[#FF5A1F]"
                     >
                       {game.title}
                     </Link>
@@ -107,7 +107,7 @@ export default function LibraryPage() {
                   <button
                     type="button"
                     onClick={() => handleDownloadInstaller(game.title, game.fileSize)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-[#D4AF37] px-3 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E5C158]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>ดาวน์โหลด</span>
@@ -137,14 +137,14 @@ export default function LibraryPage() {
           ))}
         </div>
       ) : (
-        <div className="mt-6 rounded-[2px] bg-[#141416] px-6 py-12 text-center">
+        <div className="mt-6 rounded-[2px] bg-[#121215] px-6 py-12 text-center">
           <p className="text-sm font-semibold text-[#FAFAFA]">ยังไม่มีเกมในคลัง</p>
           <p className="mt-1 text-xs text-[#A1A1AA]">
             เลือกเกมที่สนใจหรือรับเกมฟรีจากหน้าสำรวจเพื่อเริ่มเล่นได้ทันที
           </p>
           <Link
             href="/"
-            className="mt-4 inline-block rounded-[2px] bg-[#D4AF37] px-5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#E5C158]"
+            className="mt-4 inline-block rounded-[2px] bg-[#FF5A1F] px-5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
           >
             ไปหน้าสำรวจ
           </Link>

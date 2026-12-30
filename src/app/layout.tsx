@@ -35,7 +35,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th" className={`${prompt.variable} ${notoSansThai.variable} dark`}>
-      <body className="flex min-h-screen flex-col bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-[#D4AF37]/30 selection:text-[#FAFAFA]">
+      <body className="flex min-h-screen flex-col bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-[#FF5A1F]/30 selection:text-[#FAFAFA]">
         <StoreProvider>
           <Navbar />
           <main className="flex-1">{children}</main>

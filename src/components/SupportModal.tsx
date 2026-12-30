@@ -119,12 +119,12 @@ export function SupportModal() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md overflow-hidden rounded-[2px] border border-[#27272A] bg-[#141416] shadow-2xl shadow-black/90"
+        className="w-full max-w-md overflow-hidden rounded-[2px] border border-[#27272A] bg-[#121215] shadow-2xl shadow-black/90"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#27272A] bg-[#09090B] px-4 py-3">
           <div className="flex items-center gap-2">
-            <Coffee className="h-4 w-4 text-[#D4AF37]" />
+            <Coffee className="h-4 w-4 text-[#FF5A1F]" />
             <h2 className="text-sm font-bold text-[#FAFAFA]">
               สนับสนุนค่ากาแฟ (Support SIAM)
             </h2>
@@ -133,7 +133,7 @@ export function SupportModal() {
             type="button"
             onClick={closeSupportModal}
             aria-label="ปิดหน้าต่าง"
-            className="rounded-[2px] bg-[#141416] p-1 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
+            className="rounded-[2px] bg-[#121215] p-1 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -141,7 +141,7 @@ export function SupportModal() {
 
         {donated ? (
           <div className="p-6 text-center">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[2px] bg-[#D4AF37] text-[#09090B]">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[2px] bg-[#FF5A1F] text-[#09090B]">
               <Check className="h-6 w-6 stroke-[2.5]" />
             </div>
             <h3 className="mt-3.5 text-base font-bold text-[#FAFAFA]">
@@ -154,7 +154,7 @@ export function SupportModal() {
             <button
               type="button"
               onClick={closeSupportModal}
-              className="mt-5 rounded-[2px] bg-[#D4AF37] px-5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#E5C158]"
+              className="mt-5 rounded-[2px] bg-[#FF5A1F] px-5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
             >
               กลับหน้าสโตร์
             </button>
@@ -178,7 +178,7 @@ export function SupportModal() {
                     onClick={() => setSelectedPreset(amt)}
                     className={`rounded-[2px] py-2 text-xs font-bold tabular-nums transition-colors ${
                       active
-                        ? "bg-[#D4AF37] text-[#09090B]"
+                        ? "bg-[#FF5A1F] text-[#09090B]"
                         : "bg-[#09090B] text-[#FAFAFA] hover:bg-[#27272A]"
                     }`}
                   >
@@ -191,7 +191,7 @@ export function SupportModal() {
                 onClick={() => setSelectedPreset("custom")}
                 className={`rounded-[2px] py-2 text-xs font-semibold transition-colors ${
                   selectedPreset === "custom"
-                    ? "bg-[#D4AF37] text-[#09090B]"
+                    ? "bg-[#FF5A1F] text-[#09090B]"
                     : "bg-[#09090B] text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
                 }`}
               >
@@ -218,7 +218,7 @@ export function SupportModal() {
               <SupportPromptPayQR seed={`SIAM-COFFEE-${activeAmount}`} />
               <p className="mt-3 text-xs text-[#A1A1AA]">
                 ยอดสนับสนุน{" "}
-                <strong className="text-base font-bold tabular-nums text-[#D4AF37]">
+                <strong className="text-base font-bold tabular-nums text-[#FF5A1F]">
                   ฿{activeAmount.toLocaleString("th-TH")}.00
                 </strong>
               </p>
@@ -239,7 +239,7 @@ export function SupportModal() {
               <button
                 type="button"
                 onClick={handleConfirm}
-                className="flex-1 rounded-[2px] bg-[#D4AF37] py-2 text-xs font-bold text-[#09090B] hover:bg-[#E5C158]"
+                className="flex-1 rounded-[2px] bg-[#FF5A1F] py-2 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
               >
                 โอนสนับสนุนแล้ว
               </button>

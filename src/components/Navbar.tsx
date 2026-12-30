@@ -51,7 +51,7 @@ export function Navbar() {
               aria-hidden="true"
               className="h-6 w-6 shrink-0 object-contain transition-opacity group-hover:opacity-90"
             />
-            <span className="text-[21px] font-extrabold uppercase tracking-[0.24em] text-[#D4AF37] transition-colors group-hover:text-[#E5C158]">
+            <span className="text-[21px] font-extrabold uppercase tracking-[0.24em] text-[#FF5A1F] transition-colors group-hover:text-[#E04810]">
               SIAM
             </span>
           </Link>
@@ -77,7 +77,7 @@ export function Navbar() {
                     </span>
                   )}
                   {isActive && (
-                    <span className="absolute inset-x-2 bottom-0 h-[2px] bg-[#D4AF37]" />
+                    <span className="absolute inset-x-2 bottom-0 h-[2px] bg-[#FF5A1F]" />
                   )}
                 </Link>
               );
@@ -99,7 +99,7 @@ export function Navbar() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ค้นหาเกม, สตูดิโอ..."
               aria-label="ค้นหาเกม"
-              className="h-8 w-full rounded-[2px] border border-[#27272A] bg-[#141416] pl-8 pr-7 text-xs text-[#FAFAFA] placeholder-[#A1A1AA]/75 transition-colors focus:border-[#52525B] focus:bg-[#18181B] focus:outline-none"
+              className="h-8 w-full rounded-[2px] border border-[#27272A] bg-[#121215] pl-8 pr-7 text-xs text-[#FAFAFA] placeholder-[#A1A1AA]/75 transition-colors focus:border-[#52525B] focus:bg-[#18181B] focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -120,7 +120,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setProfileMenuOpen((v) => !v)}
-                  className="flex h-8 items-center gap-2 rounded-[2px] bg-[#141416] px-2 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#1F1F23]"
+                  className="flex h-8 items-center gap-2 rounded-[2px] bg-[#121215] px-2 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#1F1F23]"
                 >
                   <span className="flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#27272A] text-[10px] font-bold text-[#FAFAFA]">
                     {user.avatarInitials}
@@ -136,7 +136,7 @@ export function Navbar() {
                       className="fixed inset-0 z-40"
                       onClick={() => setProfileMenuOpen(false)}
                     />
-                    <div className="absolute right-0 z-50 mt-1.5 w-52 rounded-[2px] border border-[#27272A] bg-[#141416] py-1 shadow-2xl shadow-black/90">
+                    <div className="absolute right-0 z-50 mt-1.5 w-52 rounded-[2px] border border-[#27272A] bg-[#121215] py-1 shadow-2xl shadow-black/90">
                       <div className="border-b border-[#27272A] px-3 py-2">
                         <p className="text-xs font-semibold text-[#FAFAFA]">
                           {user.displayName}
@@ -179,7 +179,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={toggleLogin}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[2px] bg-[#D4AF37] px-3 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E5C158]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>เข้าสู่ระบบ</span>
@@ -192,7 +192,7 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="เปิดเมนูนำทาง"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] bg-[#141416] text-[#FAFAFA] hover:bg-[#1F1F23] lg:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] bg-[#121215] text-[#FAFAFA] hover:bg-[#1F1F23] lg:hidden"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -217,7 +217,7 @@ export function Navbar() {
                 aria-hidden="true"
                 className="h-5 w-5 shrink-0 object-contain"
               />
-              <span className="text-sm font-extrabold uppercase tracking-[0.24em] text-[#D4AF37]">
+              <span className="text-sm font-extrabold uppercase tracking-[0.24em] text-[#FF5A1F]">
                 SIAM
               </span>
             </Link>
@@ -231,7 +231,7 @@ export function Navbar() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ค้นหาเกม, สตูดิโอ..."
-              className="h-8 w-full rounded-[2px] border border-[#27272A] bg-[#141416] pl-8 pr-3 text-xs text-[#FAFAFA] placeholder-[#A1A1AA] focus:border-[#52525B] focus:outline-none"
+              className="h-8 w-full rounded-[2px] border border-[#27272A] bg-[#121215] pl-8 pr-3 text-xs text-[#FAFAFA] placeholder-[#A1A1AA] focus:border-[#52525B] focus:outline-none"
             />
           </form>
 
@@ -245,7 +245,7 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center justify-between py-2 pl-2.5 pr-1 text-sm font-medium ${
                     isActive
-                      ? "border-l-2 border-[#D4AF37] text-[#FAFAFA]"
+                      ? "border-l-2 border-[#FF5A1F] text-[#FAFAFA]"
                       : "border-l-2 border-transparent text-[#A1A1AA] hover:text-[#FAFAFA]"
                   }`}
                 >

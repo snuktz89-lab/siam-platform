@@ -33,7 +33,7 @@ function buildInteractiveDemoHtml(title: string, accent: string): string {
     padding: 5px 10px; border-radius: 2px;
     display: inline-flex; gap: 10px; align-items: center;
   }
-  .gold { color: ${accent}; font-weight: 700; }
+  .accent { color: ${accent}; font-weight: 700; }
   .hint {
     position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
     background: rgba(9,9,11,0.85); border: 1px solid #27272A;
@@ -44,8 +44,8 @@ function buildInteractiveDemoHtml(title: string, accent: string): string {
 </head>
 <body>
 <div class="hud">
-  <div class="pill"><span class="gold">WEBGL DEMO</span><span>${safeTitle}</span></div>
-  <div class="pill"><span>SCORE <strong id="score" class="gold">0</strong></span><span>|</span><span id="fps">60 FPS</span></div>
+  <div class="pill"><span class="accent">WEBGL DEMO</span><span>${safeTitle}</span></div>
+  <div class="pill"><span>SCORE <strong id="score" class="accent">0</strong></span><span>|</span><span id="fps">60 FPS</span></div>
 </div>
 <canvas id="stage"></canvas>
 <div class="hint">เลื่อนเมาส์ หรือใช้ WASD / ปุ่มลูกศร เพื่อควบคุมและเก็บศิลาทองคำ</div>
@@ -163,7 +163,7 @@ function tick(now) {
     const pr = o.r + Math.sin(o.pulse) * 2;
     const glow = ctx.createRadialGradient(o.x, o.y, 1, o.x, o.y, pr * 2.4);
     glow.addColorStop(0, accent);
-    glow.addColorStop(1, 'rgba(212,175,55,0)');
+    glow.addColorStop(1, 'rgba(255,90,31,0)');
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.arc(o.x, o.y, pr * 2.4, 0, Math.PI * 2); ctx.fill();
 
@@ -238,7 +238,7 @@ export function WebGLDemoModal() {
     if (!activeWebGLGame) return "";
     return buildInteractiveDemoHtml(
       activeWebGLGame.title,
-      activeWebGLGame.webglThemeAccent ?? "#D4AF37"
+      activeWebGLGame.webglThemeAccent ?? "#FF5A1F"
     );
   }, [activeWebGLGame]);
 
@@ -272,7 +272,7 @@ export function WebGLDemoModal() {
       <div
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
-        className={`flex flex-col overflow-hidden rounded-[2px] border border-[#27272A] bg-[#141416] shadow-2xl shadow-black/90 ${
+        className={`flex flex-col overflow-hidden rounded-[2px] border border-[#27272A] bg-[#121215] shadow-2xl shadow-black/90 ${
           isExpanded ? "h-[92vh] w-[96vw]" : "w-full max-w-5xl"
         }`}
       >
@@ -297,7 +297,7 @@ export function WebGLDemoModal() {
               type="button"
               onClick={() => setReloadNonce((n) => n + 1)}
               title="รีโหลด"
-              className="rounded-[2px] bg-[#141416] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
+              className="rounded-[2px] bg-[#121215] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -305,7 +305,7 @@ export function WebGLDemoModal() {
               type="button"
               onClick={() => setIsExpanded((v) => !v)}
               title={isExpanded ? "ย่อขนาด" : "เต็มจอ"}
-              className="hidden rounded-[2px] bg-[#141416] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA] sm:inline-flex"
+              className="hidden rounded-[2px] bg-[#121215] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA] sm:inline-flex"
             >
               {isExpanded ? (
                 <Minimize2 className="h-4 w-4" />
@@ -317,7 +317,7 @@ export function WebGLDemoModal() {
               type="button"
               onClick={closeWebGLDemo}
               aria-label="ปิดหน้าต่าง"
-              className="rounded-[2px] bg-[#141416] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
+              className="rounded-[2px] bg-[#121215] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -348,14 +348,14 @@ export function WebGLDemoModal() {
           <div className="flex w-full shrink-0 justify-end sm:w-auto">
             {owned ? (
               <span className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#27272A] px-3 py-1.5 text-xs font-semibold text-[#FAFAFA]">
-                <Check className="h-3.5 w-3.5 text-[#D4AF37]" />
+                <Check className="h-3.5 w-3.5 text-[#FF5A1F]" />
                 อยู่ในคลังเกมแล้ว
               </span>
             ) : (
               <button
                 type="button"
                 onClick={handlePrimaryAction}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-[2px] bg-[#D4AF37] px-4 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E5C158] sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-4 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:w-auto"
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
                 {activeWebGLGame.priceTHB === 0

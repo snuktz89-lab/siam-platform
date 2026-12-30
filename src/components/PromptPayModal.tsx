@@ -183,7 +183,7 @@ export function PromptPayModal() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="my-auto w-full max-w-2xl overflow-hidden rounded-[2px] border border-[#27272A] bg-[#141416] shadow-2xl shadow-black/90"
+        className="my-auto w-full max-w-2xl overflow-hidden rounded-[2px] border border-[#27272A] bg-[#121215] shadow-2xl shadow-black/90"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#27272A] bg-[#09090B] px-5 py-3.5">
@@ -199,7 +199,7 @@ export function PromptPayModal() {
             type="button"
             onClick={closeCheckout}
             aria-label="ปิดหน้าต่าง"
-            className="rounded-[2px] bg-[#141416] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
+            className="rounded-[2px] bg-[#121215] p-1.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -208,7 +208,7 @@ export function PromptPayModal() {
         {/* Success State */}
         {submittedOrderRef ? (
           <div className="p-6 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[2px] bg-[#D4AF37] text-[#09090B]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[2px] bg-[#FF5A1F] text-[#09090B]">
               <Check className="h-6 w-6 stroke-[2.5]" />
             </div>
             <h3 className="mt-4 text-lg font-bold text-[#FAFAFA]">
@@ -227,7 +227,7 @@ export function PromptPayModal() {
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-[#A1A1AA]">ยอดชำระ</span>
-                <span className="font-bold tabular-nums text-[#D4AF37]">
+                <span className="font-bold tabular-nums text-[#FF5A1F]">
                   {formatPriceTHB(checkoutGame.priceTHB)}.00
                 </span>
               </div>
@@ -241,7 +241,7 @@ export function PromptPayModal() {
               <Link
                 href="/library"
                 onClick={closeCheckout}
-                className="inline-flex items-center justify-center rounded-[2px] bg-[#D4AF37] px-5 py-2.5 text-xs font-bold text-[#09090B] hover:bg-[#E5C158]"
+                className="inline-flex items-center justify-center rounded-[2px] bg-[#FF5A1F] px-5 py-2.5 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
               >
                 ไปที่คลังเกม
               </Link>
@@ -273,7 +273,7 @@ export function PromptPayModal() {
               </div>
               <div className="shrink-0 text-right">
                 <p className="text-[11px] text-[#A1A1AA]">ยอดชำระ</p>
-                <p className="text-lg font-bold tabular-nums text-[#D4AF37]">
+                <p className="text-lg font-bold tabular-nums text-[#FF5A1F]">
                   {formatPriceTHB(checkoutGame.priceTHB)}.00
                 </p>
               </div>
@@ -293,11 +293,11 @@ export function PromptPayModal() {
                     <button
                       type="button"
                       onClick={handleCopyRef}
-                      className="inline-flex items-center gap-1 font-mono font-semibold text-[#FAFAFA] hover:text-[#D4AF37]"
+                      className="inline-flex items-center gap-1 font-mono font-semibold text-[#FAFAFA] hover:text-[#FF5A1F]"
                     >
                       {orderRef}
                       {copiedRef ? (
-                        <Check className="h-3 w-3 text-[#D4AF37]" />
+                        <Check className="h-3 w-3 text-[#FF5A1F]" />
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
@@ -305,7 +305,7 @@ export function PromptPayModal() {
                   </div>
                   <div className="flex items-center justify-between text-[#A1A1AA]">
                     <span>จำนวนเงิน</span>
-                    <span className="font-bold tabular-nums text-[#D4AF37]">
+                    <span className="font-bold tabular-nums text-[#FF5A1F]">
                       {checkoutGame.priceTHB.toLocaleString("th-TH")}.00 บาท
                     </span>
                   </div>
@@ -344,7 +344,7 @@ export function PromptPayModal() {
                             className="h-12 w-12 rounded-[2px] object-cover"
                           />
                         ) : (
-                          <div className="flex h-12 w-12 items-center justify-center rounded-[2px] bg-[#141416] text-[#A1A1AA]">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-[2px] bg-[#121215] text-[#A1A1AA]">
                             <FileImage className="h-5 w-5" />
                           </div>
                         )}
@@ -418,7 +418,7 @@ export function PromptPayModal() {
                 disabled={!canSubmit}
                 className={`w-full rounded-[2px] px-5 py-2 text-xs font-bold transition-colors sm:w-auto ${
                   canSubmit
-                    ? "bg-[#D4AF37] text-[#09090B] hover:bg-[#E5C158]"
+                    ? "bg-[#FF5A1F] text-[#09090B] hover:bg-[#E04810]"
                     : "cursor-not-allowed bg-[#27272A] text-[#71717A]"
                 }`}
               >

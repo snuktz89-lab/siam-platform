@@ -20,7 +20,7 @@ export function SupportCoffeeButton({
         onClick={openSupportModal}
         className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-[#27272A] px-4 py-2.5 text-sm font-semibold text-[#FAFAFA] transition-colors hover:bg-[#3F3F46]"
       >
-        <Coffee className="h-4 w-4 text-[#D4AF37]" />
+        <Coffee className="h-4 w-4 text-[#FF5A1F]" />
         <span>สนับสนุนค่ากาแฟ</span>
       </button>
     );
@@ -30,9 +30,9 @@ export function SupportCoffeeButton({
     <button
       type="button"
       onClick={openSupportModal}
-      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#141416] px-2.5 py-1.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#27272A]"
+      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#121215] px-2.5 py-1.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#27272A]"
     >
-      <Coffee className="h-3.5 w-3.5 text-[#D4AF37]" />
+      <Coffee className="h-3.5 w-3.5 text-[#FF5A1F]" />
       <span>สนับสนุนค่ากาแฟ</span>
     </button>
   );

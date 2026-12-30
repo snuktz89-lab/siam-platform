@@ -1,13 +1,13 @@
 # SIAM (สยาม) — Thai Indie & AI-Assisted Game Storefront (MVP)
 
-Zero-budget MVP web storefront for Thai indie and AI-assisted games — designed as a sleek Dark & Gold alternative to global storefronts, featuring instant WebGL Demo previews, Manual PromptPay QR checkout with slip upload, a Player Library, and a 0-baht Beta Developer submission page.
+Zero-budget MVP web storefront for Thai indie and AI-assisted games — designed with a sharp industrial Black & Ember Orange aesthetic, featuring instant WebGL Demo previews, Manual PromptPay QR checkout with slip upload, a Player Library, a 0% GP Beta Developer submission page, and developer protection policies (`/terms`).
 
 ---
 
 ## Tech Stack (100% Free-Tier Friendly)
 
 - **Framework:** Next.js 15 (App Router) + React 19 + TypeScript
-- **Styling:** Tailwind CSS v4 (`#0B0D12` dark canvas, `#141821` cards, `#232A38` borders, `#D4AF37` gold accents)
+- **Styling:** Tailwind CSS v4 (`#09090B` obsidian canvas, `#121215` charcoal cards, `#27272A` borders, `#FF5A1F` ember orange accents)
 - **Typography:** `Prompt` & `Noto Sans Thai` via `next/font/google`
 - **Icons:** `lucide-react`
 - **Data Layer:** Runs immediately with mock data (`src/data/mockGames.ts`) and browser `localStorage` for the Player Library — pre-typed and schema-ready for **Supabase (Free Tier)**.

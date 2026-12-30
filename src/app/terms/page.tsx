@@ -51,8 +51,8 @@ export default function TermsPage() {
       </Link>
 
       {/* Header */}
-      <section className="mt-4 rounded-[2px] border-l-2 border-[#D4AF37] bg-[#141416] p-6">
-        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#D4AF37]">
+      <section className="mt-4 rounded-[2px] border-l-2 border-[#FF5A1F] bg-[#121215] p-6">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#FF5A1F]">
           <Shield className="h-3.5 w-3.5" />
           <span>DEVELOPER PROTECTION &amp; TERMS</span>
         </div>
@@ -72,15 +72,15 @@ export default function TermsPage() {
           return (
             <section
               key={item.code}
-              className="rounded-[2px] bg-[#141416] p-5"
+              className="rounded-[2px] bg-[#121215] p-5"
             >
               <div className="flex items-start gap-3.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] bg-[#09090B] text-[#D4AF37]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] bg-[#09090B] text-[#FF5A1F]">
                   <Icon className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <span className="font-mono text-xs font-bold text-[#D4AF37]">
+                    <span className="font-mono text-xs font-bold text-[#FF5A1F]">
                       {item.code}
                     </span>
                     <h2 className="text-sm font-bold text-[#FAFAFA] sm:text-base">
@@ -110,12 +110,12 @@ export default function TermsPage() {
           การรายงานไฟล์ต้องสงสัย หรือคำถามเกี่ยวกับเงื่อนไขการใช้งานช่วง Beta
           กรุณาติดต่อทีมงานพร้อมแนบลิงก์หน้าเกมและหลักฐานยืนยันสิทธิ์ที่:
         </p>
-        <div className="mt-3 flex flex-col gap-2 rounded-[2px] bg-[#141416] p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 flex flex-col gap-2 rounded-[2px] bg-[#121215] p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between">
           <div>
             <span className="text-[#A1A1AA]">อีเมลฝ่ายคุ้มครองสิทธิ์: </span>
             <a
               href="mailto:trust@siam-platform.example?subject=%5BTakedown%20Request%5D%20SIAM%20Platform"
-              className="font-mono font-semibold text-[#D4AF37] hover:underline"
+              className="font-mono font-semibold text-[#FF5A1F] hover:underline"
             >
               trust@siam-platform.example
             </a>
@@ -132,7 +132,7 @@ export default function TermsPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/submit"
-              className="rounded-[2px] bg-[#D4AF37] px-4 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E5C158]"
+              className="rounded-[2px] bg-[#FF5A1F] px-4 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
             >
               ส่งเกมลงสโตร์
             </Link>

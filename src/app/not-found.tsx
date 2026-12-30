@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center justify-center px-4 py-20 text-center">
-      <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+      <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF5A1F]">
         ERROR 404
       </p>
       <h1 className="mt-2 text-2xl font-bold text-[#FAFAFA]">
@@ -14,7 +14,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="mt-5 rounded-[2px] bg-[#D4AF37] px-5 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E5C158]"
+        className="mt-5 rounded-[2px] bg-[#FF5A1F] px-5 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
       >
         กลับสู่หน้าแรก SIAM
       </Link>

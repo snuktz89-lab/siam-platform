@@ -25,12 +25,12 @@ export default function SubmitGamePage() {
       </Link>
 
       {/* Compact Developer Hero */}
-      <section className="mt-4 rounded-[2px] border-l-2 border-[#D4AF37] bg-[#141416] p-6 sm:p-8">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-[#D4AF37]">
+      <section className="mt-4 rounded-[2px] border-l-2 border-[#FF5A1F] bg-[#121215] p-6 sm:p-8">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-[#FF5A1F]">
           BETA LAUNCH PROGRAM
         </p>
         <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#FAFAFA] sm:text-3xl">
-          วางขายเกมของคุณบน <span className="text-[#D4AF37]">SIAM</span>
+          วางขายเกมของคุณบน <span className="text-[#FF5A1F]">SIAM</span>
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#A1A1AA]">
           ทางเลือกสำหรับนักพัฒนาอิสระและทีมพัฒนาเกม AI-Assisted ในไทย
@@ -46,7 +46,7 @@ export default function SubmitGamePage() {
             </p>
           </div>
           <div className="rounded-[2px] bg-[#09090B] p-4">
-            <p className="text-2xl font-bold tabular-nums text-[#D4AF37]">
+            <p className="text-2xl font-bold tabular-nums text-[#FF5A1F]">
               0% GP
             </p>
             <p className="mt-1 text-xs text-[#A1A1AA]">
@@ -71,14 +71,14 @@ export default function SubmitGamePage() {
         {/* Developer Protection Summary Banner */}
         <div className="mt-5 flex flex-col justify-between gap-2 rounded-[2px] border border-[#27272A] bg-[#09090B] px-4 py-3 text-xs sm:flex-row sm:items-center">
           <div className="flex items-center gap-2 text-[#D4D4D8]">
-            <Shield className="h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
+            <Shield className="h-3.5 w-3.5 shrink-0 text-[#FF5A1F]" />
             <span>
               ไม่นำผลงานไปฝึก AI · รับเฉพาะไฟล์ Build พร้อมเล่น · สแกนไวรัสทุกเกมก่อนลงสโตร์
             </span>
           </div>
           <Link
             href="/terms"
-            className="shrink-0 font-semibold text-[#D4AF37] hover:underline"
+            className="shrink-0 font-semibold text-[#FF5A1F] hover:underline"
           >
             อ่านนโยบายคุ้มครองนักพัฒนา →
           </Link>
@@ -90,7 +90,7 @@ export default function SubmitGamePage() {
             href={GOOGLE_FORM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-[#D4AF37] px-5 py-2.5 text-sm font-bold text-[#09090B] transition-colors hover:bg-[#E5C158]"
+            className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-[#FF5A1F] px-5 py-2.5 text-sm font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
           >
             <span>ส่งข้อมูลเกมผ่าน Google Form</span>
             <ExternalLink className="h-4 w-4" />
@@ -104,7 +104,7 @@ export default function SubmitGamePage() {
 
       {/* Two-Column Checklist & Steps */}
       <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <section className="rounded-[2px] bg-[#141416] p-5">
+        <section className="rounded-[2px] bg-[#121215] p-5">
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#FAFAFA]">
             สิ่งที่ต้องเตรียม
           </h2>
@@ -116,14 +116,14 @@ export default function SubmitGamePage() {
               "รายละเอียดเกมภาษาไทย ราคาขาย (บาท) และข้อมูลการเปิดเผย AI-Assisted (ถ้ามี)",
             ].map((item) => (
               <li key={item} className="flex items-start gap-2">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF5A1F]" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="rounded-[2px] bg-[#141416] p-5">
+        <section className="rounded-[2px] bg-[#121215] p-5">
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#FAFAFA]">
             ขั้นตอนการขึ้นหน้าร้าน
           </h2>
@@ -146,7 +146,7 @@ export default function SubmitGamePage() {
               },
             ].map((row) => (
               <li key={row.step} className="flex gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] bg-[#09090B] font-mono text-[11px] font-bold text-[#D4AF37]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] bg-[#09090B] font-mono text-[11px] font-bold text-[#FF5A1F]">
                   {row.step}
                 </span>
                 <div>

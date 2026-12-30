@@ -23,7 +23,7 @@ export function GameCard({ game }: GameCardProps) {
       : null;
 
   return (
-    <article className="store-card group relative flex flex-col overflow-hidden rounded-[2px] bg-[#141416]">
+    <article className="store-card group relative flex flex-col overflow-hidden rounded-[2px] bg-[#121215]">
       {/* 16:9 Art-First Cover Container */}
       <div className="relative aspect-video w-full overflow-hidden bg-[#09090B]">
         <Link href={`/games/${game.slug}`} className="block h-full w-full">
@@ -33,7 +33,7 @@ export function GameCard({ game }: GameCardProps) {
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141416]/80 via-transparent to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#121215]/80 via-transparent to-transparent" />
         </Link>
 
         {/* Top-left Crisp Badges */}
@@ -52,7 +52,7 @@ export function GameCard({ game }: GameCardProps) {
               e.stopPropagation();
               openWebGLDemo(game);
             }}
-            className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[2px] bg-[#D4AF37] px-2.5 py-1 text-[11px] font-bold text-[#09090B] opacity-0 transition-opacity duration-150 hover:bg-[#E5C158] group-hover:opacity-100 focus:opacity-100"
+            className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[2px] bg-[#FF5A1F] px-2.5 py-1 text-[11px] font-bold text-[#09090B] opacity-0 transition-opacity duration-150 hover:bg-[#E04810] group-hover:opacity-100 focus:opacity-100"
           >
             <Play className="h-3 w-3 fill-current" />
             <span>เล่น Demo</span>
@@ -65,7 +65,7 @@ export function GameCard({ game }: GameCardProps) {
         <div>
           <Link
             href={`/games/${game.slug}`}
-            className="line-clamp-1 text-[15px] font-semibold tracking-tight text-[#FAFAFA] transition-colors group-hover:text-[#D4AF37]"
+            className="line-clamp-1 text-[15px] font-semibold tracking-tight text-[#FAFAFA] transition-colors group-hover:text-[#FF5A1F]"
           >
             {game.title}
           </Link>
@@ -97,13 +97,13 @@ export function GameCard({ game }: GameCardProps) {
                 href="/library"
                 className="inline-flex items-center gap-1 rounded-[2px] bg-[#27272A] px-2 py-0.5 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#3F3F46]"
               >
-                <Check className="h-3 w-3 text-[#D4AF37]" />
+                <Check className="h-3 w-3 text-[#FF5A1F]" />
                 ในคลังแล้ว
               </Link>
             ) : (
               <>
                 {discountPercent && (
-                  <span className="rounded-[2px] bg-[#D4AF37] px-1.5 py-0.5 text-[11px] font-bold text-[#09090B]">
+                  <span className="rounded-[2px] bg-[#FF5A1F] px-1.5 py-0.5 text-[11px] font-bold text-[#09090B]">
                     -{discountPercent}%
                   </span>
                 )}
@@ -114,7 +114,7 @@ export function GameCard({ game }: GameCardProps) {
                 )}
                 <span
                   className={`text-sm font-bold tabular-nums ${
-                    game.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#D4AF37]"
+                    game.priceTHB === 0 ? "text-[#FAFAFA]" : "text-[#FF5A1F]"
                   }`}
                 >
                   {formatPriceTHB(game.priceTHB)}

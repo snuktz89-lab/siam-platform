@@ -202,7 +202,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 right-4 z-[90] flex items-center gap-2.5 rounded-[2px] border-l-2 border-[#D4AF37] bg-[#141416] px-4 py-2.5 text-sm text-[#FAFAFA] shadow-2xl shadow-black/80"
+          className="fixed bottom-4 right-4 z-[90] flex items-center gap-2.5 rounded-[2px] border-l-2 border-[#FF5A1F] bg-[#121215] px-4 py-2.5 text-sm text-[#FAFAFA] shadow-2xl shadow-black/80"
         >
           <span>{toastMessage}</span>
         </div>

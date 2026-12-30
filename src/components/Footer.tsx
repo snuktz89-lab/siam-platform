@@ -14,7 +14,7 @@ export function Footer() {
                 aria-hidden="true"
                 className="h-5 w-5 shrink-0 object-contain"
               />
-              <span className="text-lg font-extrabold uppercase tracking-[0.24em] text-[#D4AF37]">
+              <span className="text-lg font-extrabold uppercase tracking-[0.24em] text-[#FF5A1F]">
                 SIAM
               </span>
             </Link>
@@ -43,7 +43,7 @@ export function Footer() {
               <Link href="/library" className="transition-colors hover:text-[#FAFAFA]">
                 คลังเกม
               </Link>
-              <Link href="/submit" className="transition-colors hover:text-[#D4AF37]">
+              <Link href="/submit" className="transition-colors hover:text-[#FF5A1F]">
                 ส่งเกม
               </Link>
               <Link href="/terms" className="transition-colors hover:text-[#FAFAFA]">
