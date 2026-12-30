@@ -25,6 +25,7 @@ export interface AdminGameRecord {
   is_ai_assisted: boolean;
   is_featured: boolean;
   created_at: string;
+  contact_info?: string;
 }
 
 export interface AdminGameFormInput {
@@ -110,8 +111,25 @@ export async function fetchAllGamesForAdmin(): Promise<{
     return { games: [], error: error.message };
   }
 
+  const records = (data ?? []) as unknown as AdminGameRecord[];
+
+  // Fetch admin-only submission contacts map
+  const { data: contactRows } = await supabase
+    .from("submission_contacts")
+    .select("game_slug, contact_info");
+
+  const contactMap = new Map<string, string>();
+  if (Array.isArray(contactRows)) {
+    for (const c of contactRows as { game_slug: string; contact_info: string }[]) {
+      contactMap.set(c.game_slug, c.contact_info);
+    }
+  }
+
   return {
-    games: (data ?? []) as unknown as AdminGameRecord[],
+    games: records.map((rec) => ({
+      ...rec,
+      contact_info: contactMap.get(rec.slug),
+    })),
     error: null,
   };
 }
@@ -206,11 +224,15 @@ export async function updateAdminGameStatus(
 }
 
 export async function deleteAdminGame(
-  id: string
+  id: string,
+  slug?: string
 ): Promise<{ error: string | null }> {
   const supabase = getBrowserSupabaseClient();
   if (!supabase) return { error: "Supabase ยังไม่ได้ตั้งค่า" };
 
   const { error } = await supabase.from("games").delete().eq("id", id);
+  if (!error && slug) {
+    await supabase.from("submission_contacts").delete().eq("game_slug", slug);
+  }
   return { error: error ? error.message : null };
 }

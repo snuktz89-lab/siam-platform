@@ -176,6 +176,53 @@ create policy "Admin can delete games"
   to authenticated
   using (lower(coalesce((select auth.jwt() ->> 'email'), '')) = 'snuktz89@gmail.com');
 
+-- GAMES (PUBLIC SUBMIT): Developers can submit games directly into 'pending' review queue
+drop policy if exists "Anyone can submit a pending game" on public.games;
+create policy "Anyone can submit a pending game"
+  on public.games
+  for insert
+  to anon, authenticated
+  with check (
+    status = 'pending'
+    and is_featured = false
+    and price_thb = 0
+    and length(trim(title)) between 2 and 120
+    and length(trim(coalesce(play_url, ''))) > 0
+  );
+
+-- SUBMISSION CONTACTS: Write-only for submitters, read/delete strictly for Admin
+create table if not exists public.submission_contacts (
+  game_slug text primary key,
+  contact_info text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.submission_contacts enable row level security;
+
+drop policy if exists "Anyone can submit contact info with game" on public.submission_contacts;
+create policy "Anyone can submit contact info with game"
+  on public.submission_contacts
+  for insert
+  to anon, authenticated
+  with check (
+    length(trim(game_slug)) > 0
+    and length(trim(contact_info)) between 2 and 240
+  );
+
+drop policy if exists "Admin can view submission contacts" on public.submission_contacts;
+create policy "Admin can view submission contacts"
+  on public.submission_contacts
+  for select
+  to authenticated
+  using (lower(coalesce((select auth.jwt() ->> 'email'), '')) = 'snuktz89@gmail.com');
+
+drop policy if exists "Admin can delete submission contacts" on public.submission_contacts;
+create policy "Admin can delete submission contacts"
+  on public.submission_contacts
+  for delete
+  to authenticated
+  using (lower(coalesce((select auth.jwt() ->> 'email'), '')) = 'snuktz89@gmail.com');
+
 -- ORDERS: Users can ONLY read their own orders
 drop policy if exists "Users can view own orders" on public.orders;
 create policy "Users can view own orders"

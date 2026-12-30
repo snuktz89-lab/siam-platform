@@ -59,6 +59,7 @@ export default function AdminPage() {
   const isAdmin = isAdminEmail(user?.email);
 
   const [games, setGames] = useState<AdminGameRecord[]>([]);
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved">("all");
   const [loadingList, setLoadingList] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
 
@@ -159,7 +160,7 @@ export default function AdminPage() {
     }
 
     setBusyRowId(row.id);
-    const { error } = await deleteAdminGame(row.id);
+    const { error } = await deleteAdminGame(row.id, row.slug);
     setBusyRowId(null);
     setConfirmDeleteId(null);
 
@@ -231,6 +232,13 @@ export default function AdminPage() {
   }
 
   const previewCover = normalizeCoverImageUrl(form.coverImageUrl);
+  const pendingCount = games.filter((g) => g.status === "pending").length;
+  const approvedCount = games.filter((g) => g.status === "approved").length;
+  const visibleGames = games.filter((g) => {
+    if (statusFilter === "pending") return g.status === "pending";
+    if (statusFilter === "approved") return g.status === "approved";
+    return true;
+  });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
@@ -496,13 +504,51 @@ export default function AdminPage() {
 
       {/* Games List from Supabase */}
       <section className="mt-6">
-        <div className="flex items-center justify-between border-b border-[#27272A] pb-2.5">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-[#FAFAFA]">
-            รายการเกมใน Supabase (`public.games`)
-          </h2>
-          <span className="text-xs tabular-nums text-[#A1A1AA]">
-            {games.length} รายการ
-          </span>
+        <div className="flex flex-col justify-between gap-2.5 border-b border-[#27272A] pb-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#FAFAFA]">
+              คิวตรวจสอบ &amp; รายการเกมใน Supabase
+            </h2>
+            <p className="mt-0.5 text-[11px] text-[#A1A1AA]">
+              เกมที่ส่งมาจากหน้า /submit จะมารอที่นี่โดยอัตโนมัติ — อ่านรายละเอียดแล้วกด Approve ได้ทันที
+            </p>
+          </div>
+
+          <div className="inline-flex gap-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setStatusFilter("pending")}
+              className={`rounded-[2px] px-2.5 py-1.5 transition-colors ${
+                statusFilter === "pending"
+                  ? "bg-[#FF5A1F] text-[#09090B]"
+                  : "bg-[#121215] text-[#A1A1AA] hover:text-[#FAFAFA]"
+              }`}
+            >
+              รอตรวจ ({pendingCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter("approved")}
+              className={`rounded-[2px] px-2.5 py-1.5 transition-colors ${
+                statusFilter === "approved"
+                  ? "bg-[#FF5A1F] text-[#09090B]"
+                  : "bg-[#121215] text-[#A1A1AA] hover:text-[#FAFAFA]"
+              }`}
+            >
+              เผยแพร่แล้ว ({approvedCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter("all")}
+              className={`rounded-[2px] px-2.5 py-1.5 transition-colors ${
+                statusFilter === "all"
+                  ? "bg-[#FF5A1F] text-[#09090B]"
+                  : "bg-[#121215] text-[#A1A1AA] hover:text-[#FAFAFA]"
+              }`}
+            >
+              ทั้งหมด ({games.length})
+            </button>
+          </div>
         </div>
 
         {listError && (
@@ -520,21 +566,23 @@ export default function AdminPage() {
               />
             ))}
           </div>
-        ) : games.length === 0 ? (
+        ) : visibleGames.length === 0 ? (
           <div className="mt-4 rounded-[2px] bg-[#121215] px-6 py-10 text-center text-xs text-[#A1A1AA]">
-            ยังไม่มีเกมในตาราง `public.games` — ลองเพิ่มเกมแรกจากฟอร์มด้านบนได้เลย
+            {statusFilter === "pending"
+              ? "ไม่มีเกมค้างรอตรวจสอบในขณะนี้"
+              : "ยังไม่มีเกมในตาราง public.games — ลองเพิ่มเกมจากฟอร์มด้านบน หรือทดสอบส่งจากหน้า /submit ได้เลย"}
           </div>
         ) : (
           <div className="mt-4 space-y-2.5">
-            {games.map((row) => {
+            {visibleGames.map((row) => {
               const isBusy = busyRowId === row.id;
               const cover = row.cover_image_url || row.cover_image || "";
               return (
                 <article
                   key={row.id}
-                  className="flex flex-col justify-between gap-3 rounded-[2px] bg-[#121215] p-3 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-[2px] bg-[#121215] p-3.5 sm:flex-row sm:items-center"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
                     <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-[2px] bg-[#09090B]">
                       {cover ? (
                         <img
@@ -558,7 +606,7 @@ export default function AdminPage() {
                           className={`rounded-[2px] px-1.5 py-0.5 text-[10px] font-bold uppercase ${
                             row.status === "approved"
                               ? "bg-[#FF5A1F] text-[#09090B]"
-                              : "bg-[#27272A] text-[#A1A1AA]"
+                              : "bg-[#27272A] text-[#FAFAFA]"
                           }`}
                         >
                           {row.status}
@@ -572,11 +620,27 @@ export default function AdminPage() {
                       <p className="mt-0.5 truncate text-xs text-[#A1A1AA]">
                         {row.developer || "Thai Indie Dev"} · /games/{row.slug}
                       </p>
-                      {row.play_url && (
-                        <p className="mt-0.5 truncate font-mono text-[11px] text-[#71717A]">
-                          {row.play_url}
+                      {row.description && (
+                        <p className="mt-1 line-clamp-2 text-xs text-[#D4D4D8]">
+                          {row.description}
                         </p>
                       )}
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#71717A]">
+                        {row.play_url && (
+                          <a
+                            href={row.play_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-[#FF5A1F] hover:underline"
+                          >
+                            <span>ทดสอบเปิด WebGL</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                        {row.contact_info && (
+                          <span>ติดต่อผู้พัฒนา: {row.contact_info}</span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
