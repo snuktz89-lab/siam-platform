@@ -82,13 +82,12 @@ export interface LibraryEntry {
   playtimeHours: number;
 }
 
-export interface MockUser {
+export interface AuthUser {
   id: string;
   displayName: string;
-  handle: string;
   email: string;
   avatarInitials: string;
-  isLoggedIn: boolean;
+  avatarUrl?: string;
 }
 
 /**

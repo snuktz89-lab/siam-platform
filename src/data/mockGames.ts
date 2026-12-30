@@ -1,4 +1,4 @@
-import type { Game, GameCategory, LibraryEntry, MockUser } from "@/types/game";
+import type { Game, GameCategory, LibraryEntry } from "@/types/game";
 
 export const CATEGORY_FILTERS: { id: GameCategory; label: string }[] = [
   { id: "All", label: "ทั้งหมด" },
@@ -8,15 +8,6 @@ export const CATEGORY_FILTERS: { id: GameCategory; label: string }[] = [
   { id: "AI-Assisted", label: "AI-Assisted" },
   { id: "Free", label: "เกมเดโม" },
 ];
-
-export const MOCK_USER: MockUser = {
-  id: "usr_siam_001",
-  displayName: "กิตติพศ (Kittipot)",
-  handle: "@kittipot_th",
-  email: "kittipot.indie@example.com",
-  avatarInitials: "KP",
-  isLoggedIn: true,
-};
 
 export const INITIAL_LIBRARY: LibraryEntry[] = [
   {

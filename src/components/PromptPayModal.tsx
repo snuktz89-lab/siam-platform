@@ -92,8 +92,14 @@ export function PromptPayModal() {
   const [slipFile, setSlipFile] = useState<File | null>(null);
   const [slipPreviewUrl, setSlipPreviewUrl] = useState<string | null>(null);
   const [demoSlipUsed, setDemoSlipUsed] = useState(false);
-  const [buyerEmail, setBuyerEmail] = useState(user.email);
+  const [buyerEmail, setBuyerEmail] = useState(user?.email ?? "");
   const [copiedRef, setCopiedRef] = useState(false);
+
+  useEffect(() => {
+    if (user?.email) {
+      setBuyerEmail(user.email);
+    }
+  }, [user?.email]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedOrderRef, setSubmittedOrderRef] = useState<string | null>(null);
 
@@ -393,7 +399,8 @@ export function PromptPayModal() {
                       required
                       value={buyerEmail}
                       onChange={(e) => setBuyerEmail(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-[2px] border border-[#27272A] bg-[#09090B] px-2.5 text-xs text-[#FAFAFA] focus:border-[#52525B] focus:outline-none"
+                      placeholder="player@example.com"
+                      className="mt-1 h-9 w-full rounded-[2px] border border-[#27272A] bg-[#09090B] px-2.5 text-xs text-[#FAFAFA] placeholder-[#52525B] focus:border-[#52525B] focus:outline-none"
                     />
                   </div>
                 </div>

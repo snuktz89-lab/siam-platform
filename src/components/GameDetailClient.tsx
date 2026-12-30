@@ -77,8 +77,8 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
 
     const nextReview: GameReview = {
       id: `rev-local-${Date.now()}`,
-      author: user.isLoggedIn ? user.handle.replace("@", "") : "Guest_Gamer",
-      avatarInitials: user.isLoggedIn ? user.avatarInitials : "GG",
+      author: user ? user.displayName : "ผู้เล่นทั่วไป",
+      avatarInitials: user ? user.avatarInitials : "PL",
       rating: reviewRecommended ? 5 : 3,
       hoursPlayed: libraryEntry?.playtimeHours ?? 1.5,
       date: "เมื่อสักครู่",

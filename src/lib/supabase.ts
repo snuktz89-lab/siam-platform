@@ -1,13 +1,13 @@
-import type { OrderStatus, Platform } from "@/types/game";
+import { createBrowserClient } from "@supabase/ssr";
+import type { User } from "@supabase/supabase-js";
+import type { AuthUser, OrderStatus, Platform } from "@/types/game";
 
 /**
- * Supabase REST & Auth Helper (Zero-Dependency, Free Tier Ready)
+ * Supabase Browser Client & Auth/REST Helpers (Free Tier Ready)
  *
- * When NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are omitted,
- * the storefront runs seamlessly on mock data (`src/data/mockGames.ts`).
- * Once configured, `/library` fetches the authenticated user's approved orders
- * via Supabase PostgREST (enforced by RLS) and requests signed R2 download URLs
- * from `/api/download/[gameId]`.
+ * When NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are unset,
+ * `getBrowserSupabaseClient()` returns `null` cleanly so the live demo runs
+ * with zero crashes and falls back to local mock library state.
  */
 
 export const supabaseConfig = {
@@ -21,6 +21,49 @@ export const supabaseConfig = {
 
 export function getDataSourceMode(): "supabase" | "mock" {
   return supabaseConfig.isConfigured ? "supabase" : "mock";
+}
+
+type BrowserSupabaseClient = ReturnType<typeof createBrowserClient>;
+
+let browserClient: BrowserSupabaseClient | null = null;
+
+export function getBrowserSupabaseClient(): BrowserSupabaseClient | null {
+  if (!supabaseConfig.isConfigured) return null;
+  if (!browserClient) {
+    browserClient = createBrowserClient(
+      supabaseConfig.url,
+      supabaseConfig.anonKey
+    );
+  }
+  return browserClient;
+}
+
+export function mapSupabaseUser(user: User): AuthUser {
+  const meta = user.user_metadata as
+    | { full_name?: string; name?: string; display_name?: string; avatar_url?: string }
+    | undefined;
+  const email = user.email ?? "";
+  const emailPrefix = email ? email.split("@")[0] : "Player";
+  const displayName =
+    meta?.display_name || meta?.full_name || meta?.name || emailPrefix;
+
+  const words = displayName.trim().split(/\s+/).filter(Boolean);
+  let avatarInitials = "PL";
+  if (words.length >= 2) {
+    avatarInitials = `${words[0][0] ?? ""}${words[1][0] ?? ""}`.toUpperCase();
+  } else if (displayName.length >= 2) {
+    avatarInitials = displayName.slice(0, 2).toUpperCase();
+  } else if (displayName.length === 1) {
+    avatarInitials = displayName.toUpperCase();
+  }
+
+  return {
+    id: user.id,
+    displayName,
+    email,
+    avatarInitials,
+    avatarUrl: meta?.avatar_url,
+  };
 }
 
 export interface SupabaseLibraryOrder {
@@ -43,30 +86,13 @@ export interface SupabaseLibraryOrder {
 }
 
 /**
- * Reads an active Supabase Auth access token from browser storage (if signed in).
- * Supports standard `@supabase/supabase-js` v2 localStorage keys (`sb-<ref>-auth-token`).
+ * Reads an active Supabase Auth access token from the active browser session.
  */
-export function getBrowserSupabaseAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    for (let i = 0; i < window.localStorage.length; i++) {
-      const key = window.localStorage.key(i);
-      if (!key || !key.startsWith("sb-") || !key.endsWith("-auth-token")) {
-        continue;
-      }
-      const raw = window.localStorage.getItem(key);
-      if (!raw) continue;
-      const parsed = JSON.parse(raw) as
-        | { access_token?: string; currentSession?: { access_token?: string } }
-        | null;
-      const token =
-        parsed?.access_token ?? parsed?.currentSession?.access_token ?? null;
-      if (token) return token;
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-  return null;
+export async function getBrowserSupabaseAccessToken(): Promise<string | null> {
+  const client = getBrowserSupabaseClient();
+  if (!client) return null;
+  const { data } = await client.auth.getSession();
+  return data.session?.access_token ?? null;
 }
 
 /**

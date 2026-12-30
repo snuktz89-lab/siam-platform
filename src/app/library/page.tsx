@@ -35,7 +35,7 @@ interface DisplayLibraryItem {
 }
 
 export default function LibraryPage() {
-  const { library, openWebGLDemo, showToast, user } = useStore();
+  const { library, openWebGLDemo, openAuthModal, showToast, user } = useStore();
   const isSupabaseLive = supabaseConfig.isConfigured;
 
   const [supabaseItems, setSupabaseItems] = useState<DisplayLibraryItem[]>([]);
@@ -52,7 +52,7 @@ export default function LibraryPage() {
       setLoadingSupabase(true);
       setLoadError(null);
 
-      const token = getBrowserSupabaseAccessToken();
+      const token = await getBrowserSupabaseAccessToken();
       if (!token) {
         if (!cancelled) {
           setAuthMissing(true);
@@ -101,7 +101,7 @@ export default function LibraryPage() {
     return () => {
       cancelled = true;
     };
-  }, [isSupabaseLive]);
+  }, [isSupabaseLive, user?.id]);
 
   const mockItems: DisplayLibraryItem[] = [];
   for (const entry of library) {
@@ -132,8 +132,9 @@ export default function LibraryPage() {
       return;
     }
 
-    const token = getBrowserSupabaseAccessToken();
+    const token = await getBrowserSupabaseAccessToken();
     if (!token) {
+      openAuthModal();
       showToast("กรุณาเข้าสู่ระบบก่อนดาวน์โหลดตัวติดตั้ง");
       return;
     }
@@ -190,7 +191,7 @@ export default function LibraryPage() {
           <p className="mt-0.5 text-xs text-[#A1A1AA]">
             {isSupabaseLive
               ? "แสดงเฉพาะเกมที่คำสั่งซื้อได้รับการอนุมัติแล้ว (Signed URL 10 นาที)"
-              : `${user.isLoggedIn ? user.displayName : "โหมดผู้เยี่ยมชม"} · ทั้งหมด ${items.length} เกม`}
+              : `${user ? user.displayName : "โหมดทดลอง (Local Browser)"} · ทั้งหมด ${items.length} เกม`}
           </p>
         </div>
 
@@ -221,12 +222,13 @@ export default function LibraryPage() {
           <p className="mt-1 text-xs text-[#A1A1AA]">
             ระบบจะแสดงเฉพาะเกมที่ผ่านการอนุมัติคำสั่งซื้อภายใต้บัญชีของคุณ (RLS Protected)
           </p>
-          <Link
-            href="/"
+          <button
+            type="button"
+            onClick={openAuthModal}
             className="mt-4 inline-block rounded-[2px] bg-[#FF5A1F] px-5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
           >
-            กลับหน้าสำรวจ
-          </Link>
+            เข้าสู่ระบบ
+          </button>
         </div>
       ) : loadError ? (
         <div className="mt-6 rounded-[2px] border border-[#27272A] bg-[#121215] px-6 py-10 text-center">

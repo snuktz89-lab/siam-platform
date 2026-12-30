@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { WebGLDemoModal } from "@/components/WebGLDemoModal";
 import { PromptPayModal } from "@/components/PromptPayModal";
 import { SupportModal } from "@/components/SupportModal";
+import { AuthModal } from "@/components/AuthModal";
 import "./globals.css";
 
 const prompt = Prompt({
@@ -43,6 +44,7 @@ export default function RootLayout({
           <WebGLDemoModal />
           <PromptPayModal />
           <SupportModal />
+          <AuthModal />
         </StoreProvider>
       </body>
     </html>

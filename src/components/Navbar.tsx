@@ -3,7 +3,7 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, Menu, X, LogIn, LogOut, User } from "lucide-react";
+import { Search, Menu, X, LogIn, LogOut } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 
 interface NavItem {
@@ -17,7 +17,8 @@ function NavbarInner() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, toggleLogin, searchQuery, setSearchQuery, library } = useStore();
+  const { user, openAuthModal, signOut, searchQuery, setSearchQuery, library } =
+    useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
@@ -112,7 +113,7 @@ function NavbarInner() {
           </nav>
         </div>
 
-        {/* Right: Search + Profile */}
+        {/* Right: Search + Auth */}
         <div className="flex flex-1 items-center justify-end gap-2.5">
           {/* Desktop Search Bar */}
           <form
@@ -140,20 +141,20 @@ function NavbarInner() {
             )}
           </form>
 
-          {/* Mock Profile / Login */}
+          {/* Auth Profile / Sign In */}
           <div className="relative">
-            {user.isLoggedIn ? (
+            {user ? (
               <>
                 <button
                   type="button"
                   onClick={() => setProfileMenuOpen((v) => !v)}
-                  className="flex h-8 items-center gap-2 rounded-[2px] bg-[#121215] px-2 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#1F1F23]"
+                  className="flex h-8 items-center gap-2 rounded-[2px] border border-[#27272A] bg-[#121215] px-2 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181C]"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#27272A] text-[10px] font-bold text-[#FAFAFA]">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#FF5A1F] text-[10px] font-bold text-[#09090B]">
                     {user.avatarInitials}
                   </span>
-                  <span className="hidden max-w-[96px] truncate sm:inline">
-                    {user.displayName.split(" ")[0]}
+                  <span className="hidden max-w-[110px] truncate sm:inline">
+                    {user.displayName}
                   </span>
                 </button>
 
@@ -165,38 +166,35 @@ function NavbarInner() {
                     />
                     <div className="absolute right-0 z-50 mt-1.5 w-52 rounded-[2px] border border-[#27272A] bg-[#121215] py-1 shadow-2xl shadow-black/90">
                       <div className="border-b border-[#27272A] px-3 py-2">
-                        <p className="text-xs font-semibold text-[#FAFAFA]">
+                        <p className="truncate text-xs font-semibold text-[#FAFAFA]">
                           {user.displayName}
                         </p>
-                        <p className="text-[11px] text-[#A1A1AA]">{user.handle}</p>
+                        {user.email && (
+                          <p className="truncate text-[11px] text-[#A1A1AA]">
+                            {user.email}
+                          </p>
+                        )}
                       </div>
                       <Link
                         href="/library"
                         onClick={() => setProfileMenuOpen(false)}
                         className="flex items-center justify-between px-3 py-2 text-xs text-[#FAFAFA] hover:bg-[#1F1F23]"
                       >
-                        <span>คลังเกม</span>
+                        <span>คลังเกมของฉัน</span>
                         <span className="tabular-nums text-[#A1A1AA]">
                           {library.length}
                         </span>
                       </Link>
-                      <Link
-                        href="/submit"
-                        onClick={() => setProfileMenuOpen(false)}
-                        className="block px-3 py-2 text-xs text-[#FAFAFA] hover:bg-[#1F1F23]"
-                      >
-                        ส่งเกม
-                      </Link>
                       <button
                         type="button"
                         onClick={() => {
-                          toggleLogin();
                           setProfileMenuOpen(false);
+                          void signOut();
                         }}
                         className="flex w-full items-center gap-2 border-t border-[#27272A] px-3 py-2 text-left text-xs text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-rose-400"
                       >
                         <LogOut className="h-3.5 w-3.5" />
-                        ออกจากระบบ
+                        <span>ออกจากระบบ</span>
                       </button>
                     </div>
                   </>
@@ -205,10 +203,10 @@ function NavbarInner() {
             ) : (
               <button
                 type="button"
-                onClick={toggleLogin}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
+                onClick={openAuthModal}
+                className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-[#27272A] bg-[#121215] px-3 text-xs font-semibold text-[#FAFAFA] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
               >
-                <LogIn className="h-3.5 w-3.5" />
+                <LogIn className="h-3.5 w-3.5 text-[#FF5A1F]" />
                 <span>เข้าสู่ระบบ</span>
               </button>
             )}
@@ -289,19 +287,44 @@ function NavbarInner() {
                 </Link>
               );
             })}
-            <button
-              type="button"
-              onClick={() => {
-                toggleLogin();
-                setMobileMenuOpen(false);
-              }}
-              className="flex w-full items-center gap-2 py-2 pl-2.5 text-left text-xs text-[#A1A1AA] hover:text-[#FAFAFA]"
-            >
-              <User className="h-3.5 w-3.5" />
-              <span>
-                {user.isLoggedIn ? `ออกจากระบบ (${user.handle})` : "เข้าสู่ระบบ"}
-              </span>
-            </button>
+
+            {user ? (
+              <div className="flex items-center justify-between py-2.5 pl-2.5 pr-1">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] bg-[#FF5A1F] text-[10px] font-bold text-[#09090B]">
+                    {user.avatarInitials}
+                  </span>
+                  <span className="truncate text-xs font-medium text-[#FAFAFA]">
+                    {user.displayName}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    void signOut();
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1 text-xs text-[#A1A1AA] hover:text-rose-400"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>ออกจากระบบ</span>
+                </button>
+              </div>
+            ) : (
+              <div className="pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openAuthModal();
+                  }}
+                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[2px] border border-[#27272A] bg-[#121215] text-xs font-semibold text-[#FAFAFA] hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
+                >
+                  <LogIn className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                  <span>เข้าสู่ระบบ</span>
+                </button>
+              </div>
+            )}
           </nav>
         </div>
       )}

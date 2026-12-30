@@ -8,12 +8,17 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { INITIAL_LIBRARY, MOCK_USER } from "@/data/mockGames";
-import type { Game, LibraryEntry, MockUser } from "@/types/game";
+import { INITIAL_LIBRARY } from "@/data/mockGames";
+import { getBrowserSupabaseClient, mapSupabaseUser } from "@/lib/supabase";
+import type { AuthUser, Game, LibraryEntry } from "@/types/game";
 
 interface StoreContextValue {
-  user: MockUser;
-  toggleLogin: () => void;
+  user: AuthUser | null;
+  authLoading: boolean;
+  authModalOpen: boolean;
+  openAuthModal: () => void;
+  closeAuthModal: () => void;
+  signOut: () => Promise<void>;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   library: LibraryEntry[];
@@ -42,7 +47,10 @@ const STORAGE_KEY = "siam_library_v1";
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<MockUser>(MOCK_USER);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [library, setLibrary] = useState<LibraryEntry[]>(INITIAL_LIBRARY);
   const [hydrated, setHydrated] = useState(false);
@@ -52,6 +60,41 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  // Sync live Supabase Auth session when configured
+  useEffect(() => {
+    const supabase = getBrowserSupabaseClient();
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+
+    let active = true;
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        setUser(data.session?.user ? mapSupabaseUser(data.session.user) : null);
+        setAuthLoading(false);
+      })
+      .catch(() => {
+        if (active) setAuthLoading(false);
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setUser(session?.user ? mapSupabaseUser(session.user) : null);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // Hydrate local demo library
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -87,16 +130,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
-  const toggleLogin = useCallback(() => {
-    setUser((prev) => {
-      const nextState = !prev.isLoggedIn;
-      setToastMessage(
-        nextState
-          ? `ยินดีต้อนรับกลับ, ${prev.displayName}`
-          : "ออกจากระบบเรียบร้อยแล้ว (โหมดผู้เยี่ยมชม)"
-      );
-      return { ...prev, isLoggedIn: nextState };
-    });
+  const openAuthModal = useCallback(() => {
+    setAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModalOpen(false);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    const supabase = getBrowserSupabaseClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setUser(null);
+    setToastMessage("ออกจากระบบเรียบร้อยแล้ว");
   }, []);
 
   const isOwned = useCallback(
@@ -154,7 +202,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<StoreContextValue>(
     () => ({
       user,
-      toggleLogin,
+      authLoading,
+      authModalOpen,
+      openAuthModal,
+      closeAuthModal,
+      signOut,
       searchQuery,
       setSearchQuery,
       library,
@@ -175,7 +227,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       user,
-      toggleLogin,
+      authLoading,
+      authModalOpen,
+      openAuthModal,
+      closeAuthModal,
+      signOut,
       searchQuery,
       library,
       isOwned,
