@@ -9,9 +9,8 @@ export const metadata: Metadata = {
     "เปิดรับสมัครเกมอินดี้ไทยและเกม AI-Assisted ช่วงเปิดตัว ค่าแรกเข้า 0 บาท และ 0% GP นักพัฒนารับเต็ม 100%",
 };
 
-// Replace with your real Google Form URL before launch
 const GOOGLE_FORM_URL =
-  "https://docs.google.com/forms/d/e/1FAIpQLSf-SIAM-BETA-PLACEHOLDER/viewform";
+  "https://docs.google.com/forms/d/e/1FAIpQLSfzU1izvrqcc__0ai0682ylbjZ--WtEX-yx1zS6zv5QBtUDlw/viewform";
 
 export default function SubmitGamePage() {
   return (
