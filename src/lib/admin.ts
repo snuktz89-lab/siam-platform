@@ -24,6 +24,7 @@ export interface AdminGameRecord {
   has_in_game_purchases: boolean;
   is_ai_assisted: boolean;
   is_featured: boolean;
+  open_external: boolean;
   created_at: string;
   contact_info?: string;
 }
@@ -40,6 +41,7 @@ export interface AdminGameFormInput {
   hasInGamePurchases: boolean;
   isAiAssisted: boolean;
   isFeatured: boolean;
+  openExternal: boolean;
 }
 
 // Explicit column list (excludes revoked private columns `file_key` and `contact_info`)
@@ -58,6 +60,7 @@ const ADMIN_GAME_SELECT = [
   "has_in_game_purchases",
   "is_ai_assisted",
   "is_featured",
+  "open_external",
   "created_at",
 ].join(",");
 
@@ -235,6 +238,7 @@ export async function saveAdminGame(input: AdminGameFormInput): Promise<{
     has_in_game_purchases: input.hasInGamePurchases,
     is_ai_assisted: input.isAiAssisted,
     is_featured: input.isFeatured,
+    open_external: input.openExternal,
     platforms: ["WebGL"],
     categories,
     badges,

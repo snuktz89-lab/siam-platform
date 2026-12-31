@@ -2,7 +2,15 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Play, Plus, Check, Monitor, Globe } from "lucide-react";
+import {
+  ArrowLeft,
+  Play,
+  Plus,
+  Check,
+  Monitor,
+  Globe,
+  ExternalLink,
+} from "lucide-react";
 import { GameBadgePill } from "@/components/GameBadgePill";
 import { useStore } from "@/components/StoreProvider";
 import type { Game, GameReview } from "@/types/game";
@@ -30,6 +38,12 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
 
   const owned = isOwned(game.id);
   const libraryEntry = getLibraryEntry(game.id);
+  const directExternalUrl =
+    game.openExternal &&
+    game.webglDemoUrl &&
+    /^https?:\/\//i.test(game.webglDemoUrl)
+      ? game.webglDemoUrl
+      : null;
   const activeShot = game.screenshots[selectedShotIdx] ?? {
     id: "cover",
     url: game.bannerImage,
@@ -133,14 +147,27 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
                   <p className="text-xs text-[#E4E4E7]">{activeShot.caption}</p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => openWebGLDemo(game)}
-                  className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 py-1.5 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  <span>เล่นเลย (WebGL)</span>
-                </button>
+                {directExternalUrl ? (
+                  <a
+                    href={directExternalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 py-1.5 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>เล่นเลย (WebGL)</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openWebGLDemo(game)}
+                    className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 py-1.5 text-xs font-bold text-[#09090B] hover:bg-[#E04810]"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>เล่นเลย (WebGL)</span>
+                  </button>
+                )}
               </div>
 
               {game.screenshots.length > 1 && (
@@ -385,14 +412,32 @@ export function GameDetailClient({ game, relatedGames }: GameDetailClientProps) 
 
                 {/* Single Primary Play CTA + Secondary Add to Library */}
                 <div className="mt-4 space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => openWebGLDemo(game)}
-                    className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#FF5A1F] px-4 py-3 text-sm font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
-                  >
-                    <Play className="h-4 w-4 fill-current" />
-                    <span>เข้าเล่นเกม (WebGL)</span>
-                  </button>
+                  {directExternalUrl ? (
+                    <>
+                      <a
+                        href={directExternalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#FF5A1F] px-4 py-3 text-sm font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
+                      >
+                        <Play className="h-4 w-4 fill-current" />
+                        <span>เล่นเลย (WebGL)</span>
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                      <p className="text-center text-[11px] text-[#A1A1AA]">
+                        เปิดแท็บใหม่ตรงไปที่เซิร์ฟเวอร์นักพัฒนา (อัปเดตล่าสุดเสมอ)
+                      </p>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openWebGLDemo(game)}
+                      className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#FF5A1F] px-4 py-3 text-sm font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
+                    >
+                      <Play className="h-4 w-4 fill-current" />
+                      <span>เข้าเล่นเกม (WebGL)</span>
+                    </button>
+                  )}
 
                   {owned ? (
                     <Link

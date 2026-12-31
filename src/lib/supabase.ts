@@ -99,6 +99,7 @@ export interface SupabasePublicGameRow {
   price_thb: number | null;
   has_webgl_demo: boolean | null;
   webgl_demo_url: string | null;
+  open_external: boolean | null;
   has_in_game_purchases: boolean | null;
   is_featured: boolean | null;
   is_ai_assisted: boolean | null;
@@ -195,7 +196,9 @@ export function mapSupabaseGameRow(row: SupabasePublicGameRow): Game {
     tagline,
     description,
     highlights: [
-      "เล่นฟรีบนเบราว์เซอร์ทันทีผ่านพอร์ทัล SIAM",
+      row.open_external
+        ? "เปิดเล่นตรงบนเซิร์ฟเวอร์หลักของผู้พัฒนา (แท็บใหม่) เพื่อให้ได้เล่นเวอร์ชันอัปเดตล่าสุดเสมอ"
+        : "เล่นฟรีบนเบราว์เซอร์ทันทีผ่านพอร์ทัล SIAM",
       row.has_in_game_purchases
         ? "รองรับการซื้อขายไอเทมหรือส่วนเสริมภายในเกม (In-Game Purchases)"
         : "เล่นฟรี 100% ไม่มีระบบเติมเงินบังคับ",
@@ -218,6 +221,7 @@ export function mapSupabaseGameRow(row: SupabasePublicGameRow): Game {
     screenshots,
     hasWebGLDemo: row.has_webgl_demo ?? true,
     webglDemoUrl: playUrl || `#interactive-webgl-${row.slug}`,
+    openExternal: Boolean(row.open_external),
     webglThemeAccent: "#FF5A1F",
     isFeatured: Boolean(row.is_featured),
     isAIAssisted: Boolean(row.is_ai_assisted),
@@ -273,6 +277,7 @@ export async function fetchApprovedGamesFromSupabase(): Promise<Game[]> {
     "price_thb",
     "has_webgl_demo",
     "webgl_demo_url",
+    "open_external",
     "has_in_game_purchases",
     "is_featured",
     "is_ai_assisted",

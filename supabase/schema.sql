@@ -76,6 +76,7 @@ create table if not exists public.games (
   banner_image text not null default '',
   has_webgl_demo boolean not null default true,
   webgl_demo_url text,
+  open_external boolean not null default false,
   is_featured boolean not null default false,
   is_ai_assisted boolean not null default false,
   created_at timestamptz not null default now()

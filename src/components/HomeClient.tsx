@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Check,
   SearchX,
+  ExternalLink,
 } from "lucide-react";
 import { CATEGORY_FILTERS, MOCK_GAMES } from "@/data/mockGames";
 import { GameCard } from "@/components/GameCard";
@@ -179,14 +180,29 @@ export function HomeClient({ games = MOCK_GAMES }: HomeClientProps) {
 
                 {/* Primary & Secondary CTAs (WebGL Free-to-Play Portal) */}
                 <div className="mt-3.5 flex flex-wrap items-center gap-2 sm:mt-4">
-                  <button
-                    type="button"
-                    onClick={() => openWebGLDemo(currentHero)}
-                    className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-5 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:px-6 sm:text-sm"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>เล่นเลย (WebGL)</span>
-                  </button>
+                  {currentHero.openExternal &&
+                  currentHero.webglDemoUrl &&
+                  /^https?:\/\//i.test(currentHero.webglDemoUrl) ? (
+                    <a
+                      href={currentHero.webglDemoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-5 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:px-6 sm:text-sm"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      <span>เล่นเลย (WebGL)</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openWebGLDemo(currentHero)}
+                      className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-5 py-2.5 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810] sm:px-6 sm:text-sm"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      <span>เล่นเลย (WebGL)</span>
+                    </button>
+                  )}
 
                   {heroOwned ? (
                     <Link

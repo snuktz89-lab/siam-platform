@@ -18,6 +18,7 @@ interface SubmitState {
   contactInfo: string;
   hasInGamePurchases: boolean;
   isAiAssisted: boolean;
+  openExternal: boolean;
   agreedTerms: boolean;
   honeypot: string;
 }
@@ -32,6 +33,7 @@ const INITIAL_STATE: SubmitState = {
   contactInfo: "",
   hasInGamePurchases: false,
   isAiAssisted: false,
+  openExternal: false,
   agreedTerms: true,
   honeypot: "",
 };
@@ -146,6 +148,7 @@ export function SubmitGameForm() {
         has_webgl_demo: true,
         has_in_game_purchases: form.hasInGamePurchases,
         is_ai_assisted: form.isAiAssisted,
+        open_external: form.openExternal,
         is_featured: false,
         platforms: ["WebGL"],
         categories,
@@ -440,6 +443,18 @@ export function SubmitGameForm() {
                   className="mt-0.5 accent-[#FF5A1F]"
                 />
                 <span>พัฒนาด้วย AI-Assisted Workflow (แสดงป้าย AI-ASSISTED)</span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-2">
+                <input
+                  type="checkbox"
+                  checked={form.openExternal}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, openExternal: e.target.checked }))
+                  }
+                  className="mt-0.5 accent-[#FF5A1F]"
+                />
+                <span>เปิดเล่นในแท็บใหม่ตรงไปที่เซิร์ฟเวอร์เกมของฉัน (ไม่ฝังใน iframe)</span>
               </label>
 
               <label className="flex cursor-pointer items-start gap-2 border-t border-[#27272A] pt-2.5">

@@ -41,6 +41,7 @@ interface FormState {
   hasInGamePurchases: boolean;
   isAiAssisted: boolean;
   isFeatured: boolean;
+  openExternal: boolean;
 }
 
 const EMPTY_FORM: FormState = {
@@ -53,6 +54,7 @@ const EMPTY_FORM: FormState = {
   hasInGamePurchases: false,
   isAiAssisted: false,
   isFeatured: false,
+  openExternal: false,
 };
 
 export default function AdminPage() {
@@ -131,6 +133,7 @@ export default function AdminPage() {
       hasInGamePurchases: Boolean(row.has_in_game_purchases),
       isAiAssisted: Boolean(row.is_ai_assisted),
       isFeatured: Boolean(row.is_featured),
+      openExternal: Boolean(row.open_external),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -427,6 +430,17 @@ export default function AdminPage() {
                   className="accent-[#FF5A1F]"
                 />
                 <span>ปักหมุดขึ้น Hero Banner</span>
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={form.openExternal}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, openExternal: e.target.checked }))
+                  }
+                  className="accent-[#FF5A1F]"
+                />
+                <span>เปิดแท็บใหม่ตรงไปเว็บผู้พัฒนา (ไม่ฝัง iframe)</span>
               </label>
             </div>
           </div>

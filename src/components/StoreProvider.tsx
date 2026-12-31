@@ -271,6 +271,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const openWebGLDemo = useCallback((game: Game) => {
+    if (
+      game.openExternal &&
+      game.webglDemoUrl &&
+      /^https?:\/\//i.test(game.webglDemoUrl)
+    ) {
+      window.open(game.webglDemoUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
     setActiveWebGLGame(game);
   }, []);
 

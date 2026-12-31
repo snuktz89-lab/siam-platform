@@ -130,14 +130,29 @@ export default function LibraryPage() {
                 </div>
 
                 <div className="mt-3.5 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openWebGLDemo(game)}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>เล่นเลย (WebGL)</span>
-                  </button>
+                  {game.openExternal &&
+                  game.webglDemoUrl &&
+                  /^https?:\/\//i.test(game.webglDemoUrl) ? (
+                    <a
+                      href={game.webglDemoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      <span>เล่นเลย (WebGL)</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openWebGLDemo(game)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[2px] bg-[#FF5A1F] px-3 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#E04810]"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      <span>เล่นเลย (WebGL)</span>
+                    </button>
+                  )}
 
                   <button
                     type="button"

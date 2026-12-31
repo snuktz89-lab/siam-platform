@@ -61,6 +61,7 @@ export interface Game {
   screenshots: GameScreenshot[];
   hasWebGLDemo: boolean;
   webglDemoUrl?: string;
+  openExternal?: boolean;
   webglThemeAccent?: string;
   downloadUrl?: string;
   isFeatured?: boolean;
@@ -128,6 +129,7 @@ export interface SupabaseDatabase {
           banner_image: string;
           has_webgl_demo: boolean;
           webgl_demo_url: string | null;
+          open_external: boolean;
           is_featured: boolean;
           is_ai_assisted: boolean;
           created_at: string;
