@@ -16,11 +16,19 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const nextPath = getSafeRedirectPath(searchParams.get("next"));
 
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  const forwardedProto = request.headers.get("x-forwarded-proto") ?? "https";
+  const isLocalEnv = process.env.NODE_ENV === "development";
+  const redirectOrigin =
+    !isLocalEnv && forwardedHost
+      ? `${forwardedProto}://${forwardedHost}`
+      : origin;
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!code || !supabaseUrl || !supabaseAnonKey) {
-    return NextResponse.redirect(`${origin}${nextPath}`);
+    return NextResponse.redirect(`${redirectOrigin}${nextPath}`);
   }
 
   try {
@@ -44,11 +52,11 @@ export async function GET(request: NextRequest) {
 
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(`${origin}${nextPath}`);
+      return NextResponse.redirect(`${redirectOrigin}${nextPath}`);
     }
   } catch {
     // Fall through to clean redirect on unexpected error
   }
 
-  return NextResponse.redirect(`${origin}/?auth=error`);
+  return NextResponse.redirect(`${redirectOrigin}/?auth=error`);
 }

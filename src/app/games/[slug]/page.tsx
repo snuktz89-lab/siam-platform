@@ -18,13 +18,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   const pageTitle = `${game.title} (${game.thaiTitle}) — SIAM`;
   const ogImage = game.coverImage || "/images/og-siam.png";
+  const canonicalPath = `/games/${game.slug}`;
 
   return {
     title: pageTitle,
     description: game.tagline,
+    alternates: {
+      canonical: canonicalPath,
+    },
     openGraph: {
       title: pageTitle,
       description: game.tagline,
+      url: `https://www.siamgamehub.com${canonicalPath}`,
       type: "website",
       siteName: "SIAM (สยาม)",
       locale: "th_TH",

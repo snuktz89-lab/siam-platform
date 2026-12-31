@@ -31,7 +31,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
+        disallow: "/admin",
       },
     ],
+    sitemap: "https://www.siamgamehub.com/sitemap.xml",
+    host: "https://www.siamgamehub.com",
   };
 }

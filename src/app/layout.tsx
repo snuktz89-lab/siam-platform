@@ -22,7 +22,7 @@ const notoSansThai = Noto_Sans_Thai({
   display: "swap",
 });
 
-const SITE_URL = "https://siam-platform.vercel.app";
+const SITE_URL = "https://www.siamgamehub.com";
 const SITE_TITLE = "SIAM (สยาม) — พอร์ทัลรวมเกมอินดี้ไทยเล่นฟรีบนเว็บ (WebGL)";
 const SITE_DESCRIPTION =
   "SIAM (สยาม) เว็บพอร์ทัลรวมเกมอินดี้ไทยและเกม AI-Assisted เล่นฟรีบนเบราว์เซอร์ได้ทันทีผ่าน WebGL ไม่ต้องติดตั้ง (Free-to-Play / In-Game Purchases)";
@@ -31,6 +31,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
