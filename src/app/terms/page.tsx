@@ -114,10 +114,10 @@ export default function TermsPage() {
           <div>
             <span className="text-[#A1A1AA]">อีเมลฝ่ายคุ้มครองสิทธิ์: </span>
             <a
-              href="mailto:snuktz89@gmail.com?subject=%5BTakedown%20Request%5D%20SIAM%20Platform"
+              href="mailto:contact@siamgamehub.com?subject=%5BTakedown%20Request%5D%20SIAM%20Platform"
               className="font-mono font-semibold text-[#FF5A1F] hover:underline"
             >
-              snuktz89@gmail.com
+              contact@siamgamehub.com
             </a>
           </div>
           <span className="text-[11px] text-[#71717A]">

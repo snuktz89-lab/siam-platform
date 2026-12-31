@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, ArrowLeft, Shield } from "lucide-react";
+import { Check, ArrowLeft, Shield, Mail } from "lucide-react";
 import { SupportCoffeeButton } from "@/components/SupportCoffeeButton";
 import { SubmitGameForm } from "@/components/SubmitGameForm";
 
@@ -147,6 +147,22 @@ export default function SubmitGamePage() {
           </ol>
         </section>
       </div>
+
+      {/* Direct Developer Contact Strip */}
+      <section className="mt-4 flex flex-col items-start justify-between gap-2 rounded-[2px] border border-[#27272A] bg-[#09090B] px-5 py-3.5 text-xs sm:flex-row sm:items-center">
+        <div className="flex items-center gap-2 text-[#A1A1AA]">
+          <Mail className="h-3.5 w-3.5 shrink-0 text-[#FF5A1F]" />
+          <span>
+            มีคำถาม ต้องการอัปเดตข้อมูลเกม หรือประสานงานกับทีมงาน SIAM ติดต่อได้ที่:
+          </span>
+        </div>
+        <a
+          href="mailto:contact@siamgamehub.com"
+          className="shrink-0 font-mono font-semibold text-[#FF5A1F] hover:underline"
+        >
+          contact@siamgamehub.com
+        </a>
+      </section>
     </div>
   );
 }

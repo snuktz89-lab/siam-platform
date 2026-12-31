@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Mail } from "lucide-react";
 import { SupportCoffeeButton } from "@/components/SupportCoffeeButton";
 
 export function Footer() {
@@ -21,6 +22,13 @@ export function Footer() {
             <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#A1A1AA]">
               เว็บพอร์ทัลรวมเกมอินดี้ไทยและเกม AI-Assisted เล่นฟรีบนเบราว์เซอร์ได้ทันทีผ่าน WebGL (Free-to-Play / In-Game Purchases)
             </p>
+            <a
+              href="mailto:contact@siamgamehub.com"
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#FF5A1F]"
+            >
+              <Mail className="h-3.5 w-3.5 text-[#FF5A1F]" />
+              <span>contact@siamgamehub.com</span>
+            </a>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
@@ -58,11 +66,18 @@ export function Footer() {
         <div className="mt-6 flex flex-col items-start justify-between gap-2 border-t border-[#27272A]/80 pt-5 text-[11px] text-[#71717A] sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} SIAM (สยาม). Built for Thai Indie Developers.</p>
           <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="mailto:contact@siamgamehub.com"
+              className="transition-colors hover:text-[#FF5A1F]"
+            >
+              ติดต่อ: contact@siamgamehub.com
+            </a>
+            <span>•</span>
             <Link href="/terms" className="transition-colors hover:text-[#FAFAFA]">
               ข้อตกลงและนโยบายคุ้มครองนักพัฒนา
             </Link>
             <span>•</span>
-            <span>WebGL Free-to-Play • 0% GP Beta • Instant Play</span>
+            <span>WebGL Free-to-Play • 0% GP Beta</span>
           </div>
         </div>
       </div>

@@ -18,7 +18,6 @@ import {
 import { useStore } from "@/components/StoreProvider";
 import { CoverImageInput } from "@/components/CoverImageInput";
 import {
-  ADMIN_EMAIL,
   deleteAdminGame,
   fetchAllGamesForAdmin,
   isAdminEmail,
@@ -227,7 +226,7 @@ export default function AdminPage() {
             ไม่มีสิทธิ์เข้าถึงหน้านี้ (403)
           </h1>
           <p className="mt-1.5 text-xs text-[#A1A1AA]">
-            หน้าจัดการระบบสงวนสิทธิ์เฉพาะผู้ดูแล ({ADMIN_EMAIL}) เท่านั้น
+            หน้าจัดการระบบสงวนสิทธิ์เฉพาะผู้ดูแลระบบ SIAM เท่านั้น
           </p>
           <Link
             href="/"
