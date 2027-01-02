@@ -96,30 +96,51 @@ export default function AdminPage() {
         method: "POST",
         headers,
       });
-      const data = (await res.json()) as {
+      const rawText = await res.text();
+      let data: {
         ok?: boolean;
         inserted?: number;
+        modelUsed?: string;
         message?: string;
         error?: string;
         articles?: { slug: string; title: string }[];
-      };
+      } | null = null;
 
-      if (!res.ok || !data.ok) {
-        const errMsg = data.error || `ดึงข่าวไม่สำเร็จ (HTTP ${res.status})`;
+      try {
+        data = JSON.parse(rawText) as {
+          ok?: boolean;
+          inserted?: number;
+          modelUsed?: string;
+          message?: string;
+          error?: string;
+          articles?: { slug: string; title: string }[];
+        };
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok || !data?.ok) {
+        const fallbackDetail = rawText.trim()
+          ? rawText.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 260)
+          : "ไม่มีข้อความตอบกลับจากเซิร์ฟเวอร์";
+        const errMsg =
+          data?.error || `ดึงข่าวไม่สำเร็จ (HTTP ${res.status}): ${fallbackDetail}`;
         setNewsResult({ ok: false, message: errMsg });
         showToast(errMsg);
         return;
       }
 
       const count = data.inserted ?? 0;
+      const modelNote = data.modelUsed ? ` (${data.modelUsed})` : "";
       const msg =
         count > 0
-          ? `ดึงและสรุปสกู๊ปข่าวเกมใหม่สำเร็จ ${count} ข่าว!`
+          ? `ดึงและสรุปสกู๊ปข่าวเกมใหม่สำเร็จ ${count} ข่าว${modelNote}!`
           : data.message || "ข่าวล่าสุดทั้งหมดมีอยู่ในระบบแล้ว (ไม่มีข่าวใหม่เพิ่ม)";
       setNewsResult({ ok: true, message: msg, articles: data.articles });
       showToast(msg);
-    } catch {
-      const msg = "เชื่อมต่อ /api/cron/fetch-news ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      const msg = `เชื่อมต่อ /api/cron/fetch-news ไม่สำเร็จ: ${detail}`;
       setNewsResult({ ok: false, message: msg });
       showToast(msg);
     } finally {
