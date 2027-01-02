@@ -12,6 +12,27 @@ interface NewsImageProps {
   className?: string;
 }
 
+function resolveRenderSrc(raw: string | null | undefined): string | null {
+  const clean = raw?.trim();
+  if (!clean) return null;
+
+  // Serve local assets and our own Supabase Storage / domain images directly
+  if (
+    clean.startsWith("/") ||
+    clean.includes("lbyjbomqpfrxaumdyteq.supabase.co") ||
+    clean.includes("siamgamehub.com")
+  ) {
+    return clean;
+  }
+
+  // Proxy third-party external news URLs through `/api/image-proxy` to avoid hotlink blocks
+  if (/^https?:\/\//i.test(clean)) {
+    return `/api/image-proxy?url=${encodeURIComponent(clean)}`;
+  }
+
+  return null;
+}
+
 export function NewsImage({
   src,
   alt,
@@ -20,27 +41,24 @@ export function NewsImage({
   loading = "lazy",
   className = "h-full w-full object-cover",
 }: NewsImageProps) {
-  const cleanSrc = src?.trim() || null;
+  const resolvedSrc = resolveRenderSrc(src);
   const [failed, setFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
-  // Reset failure state if src changes
   useEffect(() => {
     setFailed(false);
-  }, [cleanSrc]);
+  }, [resolvedSrc]);
 
-  // Catch images that already failed during SSR before React hydration
   useEffect(() => {
     const el = imgRef.current;
     if (el && el.complete && el.naturalWidth === 0) {
       setFailed(true);
     }
-  }, [cleanSrc]);
+  }, [resolvedSrc]);
 
-  if (!cleanSrc || failed) {
+  if (!resolvedSrc || failed) {
     return (
       <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#18181C] via-[#121215] to-[#09090B] p-5 text-center select-none">
-        {/* Subtle industrial orange accent line */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#F97316]/80 to-transparent" />
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.06]"
@@ -61,7 +79,11 @@ export function NewsImage({
               src="/images/siam-mark.png"
               alt=""
               aria-hidden="true"
-              className={size === "hero" ? "h-7 w-7 object-contain" : "h-5 w-5 object-contain"}
+              className={
+                size === "hero"
+                  ? "h-7 w-7 object-contain"
+                  : "h-5 w-5 object-contain"
+              }
             />
           </div>
 
@@ -97,7 +119,7 @@ export function NewsImage({
   return (
     <img
       ref={imgRef}
-      src={cleanSrc}
+      src={resolvedSrc}
       alt={alt}
       loading={loading}
       referrerPolicy="no-referrer"

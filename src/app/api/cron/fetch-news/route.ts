@@ -12,6 +12,8 @@ const ADMIN_UID = "68ab4b95-03d3-46f8-b40c-38c479ad5f41";
 const ADMIN_EMAIL = "snuktz89@gmail.com";
 const DEFAULT_LIMIT = 1;
 const MAX_LIMIT = 3;
+const STORAGE_BUCKET = "game-covers";
+const MAX_COVER_BYTES = 4 * 1024 * 1024;
 
 interface RssSource {
   name: string;
@@ -37,12 +39,22 @@ interface GeminiSingleScoop {
   is_breaking: boolean;
 }
 
-// Lightweight, fast gaming RSS feeds only (Gematsu ~35KB, Steam News ~60KB)
+// Fast, CDN-friendly gaming RSS feeds with reliable high-res 16:9 cover images
 const RSS_SOURCES: RssSource[] = [
   {
-    name: "Gematsu",
-    url: "https://www.gematsu.com/feed",
+    name: "Eurogamer",
+    url: "https://www.eurogamer.net/feed/news",
+    defaultCategory: "general",
+  },
+  {
+    name: "Rock Paper Shotgun",
+    url: "https://www.rockpapershotgun.com/feed/news",
     defaultCategory: "indie",
+  },
+  {
+    name: "IGN",
+    url: "https://feeds.feedburner.com/ign/games-all",
+    defaultCategory: "general",
   },
   {
     name: "Steam News",
@@ -177,18 +189,17 @@ function extractImageFromItem(
       /<img[^>]+src=["'](https?:\/\/[^"']+)["']/i
     );
 
-  const url = mediaMatch?.[1]?.trim();
-  if (url && /^https?:\/\//i.test(url)) {
-    return url;
-  }
-  return null;
+  const rawUrl = mediaMatch?.[1]?.trim();
+  if (!rawUrl) return null;
+  const decoded = decodeXmlEntities(rawUrl).trim();
+  return /^https?:\/\//i.test(decoded) ? decoded : null;
 }
 
 function parseRssXml(xml: string, source: RssSource): RawFeedItem[] {
   const items: RawFeedItem[] = [];
   const itemMatches = xml.match(/<item\b[\s\S]*?<\/item>/gi) ?? [];
 
-  for (const block of itemMatches.slice(0, 8)) {
+  for (const block of itemMatches.slice(0, 6)) {
     const rawTitle = extractTag(block, "title");
     const rawLink = extractTag(block, "link");
     const rawDesc =
@@ -249,6 +260,118 @@ async function fetchSourceFeed(source: RssSource): Promise<RawFeedItem[]> {
   }
 }
 
+/**
+ * Fallback: fetches `<meta property="og:image">` (or `twitter:image`) from the original article HTML.
+ */
+async function fetchOgImageFromPage(articleUrl: string): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  try {
+    const res = await fetch(articleUrl, {
+      method: "GET",
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml",
+      },
+      redirect: "follow",
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const html = (await res.text()).slice(0, 60_000);
+    const match =
+      html.match(
+        /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i
+      ) ??
+      html.match(
+        /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i
+      ) ??
+      html.match(
+        /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i
+      ) ??
+      html.match(
+        /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i
+      );
+
+    const candidate = match?.[1] ? decodeXmlEntities(match[1]).trim() : "";
+    if (!candidate) return null;
+    const resolved = new URL(candidate, articleUrl).toString();
+    return /^https?:\/\//i.test(resolved) ? resolved : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Downloads the cover image server-side and uploads it into Supabase Storage (`game-covers/news/...`)
+ * so SIAM serves news covers from our own fast CDN without any third-party hotlink blocking.
+ */
+async function mirrorImageToSupabaseStorage(
+  remoteImageUrl: string,
+  slug: string,
+  supabaseUrl: string,
+  serviceRoleKey: string
+): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+
+  try {
+    const parsed = new URL(remoteImageUrl);
+    const imgRes = await fetch(remoteImageUrl, {
+      method: "GET",
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+        Referer: `${parsed.origin}/`,
+      },
+      redirect: "follow",
+      signal: controller.signal,
+      cache: "no-store",
+    });
+
+    if (!imgRes.ok) return null;
+    const contentType = (imgRes.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    const extMap: Record<string, string> = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "image/gif": "gif",
+    };
+    const ext = extMap[contentType];
+    if (!ext) return null;
+
+    const buffer = await imgRes.arrayBuffer();
+    if (buffer.byteLength === 0 || buffer.byteLength > MAX_COVER_BYTES) {
+      return null;
+    }
+
+    const objectPath = `news/${slug}.${ext}`;
+    const uploadRes = await fetch(
+      `${supabaseUrl}/storage/v1/object/${STORAGE_BUCKET}/${objectPath}`,
+      {
+        method: "POST",
+        headers: buildSupabaseSecretHeaders(serviceRoleKey, {
+          "Content-Type": contentType,
+          "x-upsert": "true",
+          "cache-control": "31536000",
+        }),
+        body: buffer,
+      }
+    );
+
+    if (!uploadRes.ok) return null;
+    return `${supabaseUrl}/storage/v1/object/public/${STORAGE_BUCKET}/${objectPath}`;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function makeNewsSlug(englishTitle: string): string {
   const ascii = englishTitle
     .toLowerCase()
@@ -285,14 +408,12 @@ async function summarizeSingleItemFast(
     httpOptions: { timeout: 12_000 },
   });
 
-  // Compact Thai prompt -> fast ~1-2s response with max_output_tokens=380 & minimal thinking
   const prompt = `สรุปข่าวเกมนี้เป็นสกู๊ปภาษาไทยสั้นๆ สำหรับเว็บ SIAM (ห้ามแปลคำต่อคำ) ตอบเป็น JSON Object เท่านั้น:
 {"title":"พาดหัวไทยสั้นคมไม่เกิน 110 ตัวอักษร","summary":"สรุปสกู๊ป 2-3 ประโยคภาษาไทย\\n• จุดเด่น 1\\n• จุดเด่น 2","category":"indie|thai|featured|breaking|general","is_featured":false,"is_breaking":false}
 แหล่งข่าว: ${item.sourceName}
 หัวข้อ: ${item.title}
 โปรย: ${item.snippet}`;
 
-  // Fastest current Gemini models (substituting for deprecated gemini-2.5-flash)
   const candidateModels = ["gemini-3.5-flash-lite", "gemini-helium"];
   const errors: string[] = [];
 
@@ -383,7 +504,7 @@ async function handleFetchNews(request: NextRequest) {
       );
     }
 
-    // 1. Fetch lightweight RSS feeds & existing Supabase source_urls IN PARALLEL!
+    // 1. Fetch RSS feeds & existing Supabase source_urls in parallel
     const tRssDb = Date.now();
     const [feedResults, existingRes] = await Promise.all([
       Promise.all(RSS_SOURCES.map(fetchSourceFeed)),
@@ -414,9 +535,9 @@ async function handleFetchNews(request: NextRequest) {
     const existingRows = (await existingRes.json()) as { source_url: string }[];
     for (const r of existingRows) existingUrls.add(r.source_url);
 
-    // Interleave feeds so both Gematsu & Steam News appear cleanly
+    // Interleave feeds so Eurogamer, RPS, IGN, and Steam News rotate cleanly
     const rawCombined: RawFeedItem[] = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 6; i++) {
       for (const list of feedResults) {
         if (list[i]) rawCombined.push(list[i]);
       }
@@ -441,8 +562,8 @@ async function handleFetchNews(request: NextRequest) {
       });
     }
 
-    // 2. Summarize selected candidate(s) with fast Gemini model
-    const tGem = Date.now();
+    // 2. Summarize with Gemini AND resolve/mirror real cover image in parallel!
+    const tProcess = Date.now();
     const validCategories = new Set([
       "featured",
       "breaking",
@@ -457,13 +578,36 @@ async function handleFetchNews(request: NextRequest) {
 
     for (let idx = 0; idx < candidates.length; idx++) {
       const src = candidates[idx];
+      const slug = makeNewsSlug(src.title);
+
+      // Run Gemini summarization + cover image discovery/mirroring in parallel!
+      const resolveCover = async (): Promise<string | null> => {
+        const candidateImageUrl =
+          src.imageUrl || (await fetchOgImageFromPage(src.link));
+        if (!candidateImageUrl) return null;
+
+        const mirroredUrl = await mirrorImageToSupabaseStorage(
+          candidateImageUrl,
+          slug,
+          supabaseUrl,
+          serviceRoleKey
+        );
+        return mirroredUrl ?? candidateImageUrl;
+      };
+
       let scoop: GeminiSingleScoop;
+      let finalImageUrl: string | null = null;
+
       try {
-        const res = await summarizeSingleItemFast(src, geminiApiKey);
-        scoop = res.scoop;
-        modelUsed = res.modelUsed;
+        const [geminiRes, resolvedImg] = await Promise.all([
+          summarizeSingleItemFast(src, geminiApiKey),
+          resolveCover(),
+        ]);
+        scoop = geminiRes.scoop;
+        modelUsed = geminiRes.modelUsed;
+        finalImageUrl = resolvedImg;
       } catch (err) {
-        timingsMs.gemini = Date.now() - tGem;
+        timingsMs.process = Date.now() - tProcess;
         timingsMs.total = Date.now() - t0;
         const msg = err instanceof Error ? err.message : String(err);
         return NextResponse.json(
@@ -486,18 +630,19 @@ async function handleFetchNews(request: NextRequest) {
 
       rowsToInsert.push({
         title: title.slice(0, 240),
-        slug: makeNewsSlug(src.title),
+        slug,
         summary,
         category,
         source_name: src.sourceName,
         source_url: src.link,
-        image_url: src.imageUrl,
-        is_featured: Boolean(scoop.is_featured) || (isFirstEverBatch && idx === 0),
+        image_url: finalImageUrl,
+        is_featured:
+          Boolean(scoop.is_featured) || (isFirstEverBatch && idx === 0),
         is_breaking: Boolean(scoop.is_breaking),
         published_at: src.publishedAt,
       });
     }
-    timingsMs.gemini = Date.now() - tGem;
+    timingsMs.process = Date.now() - tProcess;
 
     if (rowsToInsert.length === 0) {
       timingsMs.total = Date.now() - t0;
