@@ -76,6 +76,9 @@ export default function AdminPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [previewFailedUrl, setPreviewFailedUrl] = useState<string | null>(null);
   const [fetchingNews, setFetchingNews] = useState(false);
+  const [fetchNewsProgress, setFetchNewsProgress] = useState<string | null>(
+    null
+  );
   const [newsResult, setNewsResult] = useState<{
     ok: boolean;
     message: string;
@@ -83,8 +86,14 @@ export default function AdminPage() {
   } | null>(null);
 
   const handleFetchNewsNow = async () => {
+    const TOTAL_ROUNDS = 3;
     setFetchingNews(true);
+    setFetchNewsProgress(`กำลังดึงข่าว 1/${TOTAL_ROUNDS}...`);
     setNewsResult(null);
+
+    const collectedArticles: { slug: string; title: string }[] = [];
+    let lastModelUsed = "";
+
     try {
       const token = await getBrowserSupabaseAccessToken();
       const headers: Record<string, string> = {};
@@ -92,59 +101,102 @@ export default function AdminPage() {
         headers.Authorization = `Bearer ${token}`;
       }
 
-      const res = await fetch("/api/cron/fetch-news", {
-        method: "POST",
-        headers,
-      });
-      const rawText = await res.text();
-      let data: {
-        ok?: boolean;
-        inserted?: number;
-        modelUsed?: string;
-        message?: string;
-        error?: string;
-        articles?: { slug: string; title: string }[];
-      } | null = null;
+      for (let round = 1; round <= TOTAL_ROUNDS; round++) {
+        setFetchNewsProgress(
+          collectedArticles.length > 0
+            ? `ดึงสำเร็จ ${collectedArticles.length}/${TOTAL_ROUNDS} ข่าว — กำลังดึงข่าว ${round}/${TOTAL_ROUNDS}...`
+            : `กำลังดึงข่าว ${round}/${TOTAL_ROUNDS}...`
+        );
 
-      try {
-        data = JSON.parse(rawText) as {
+        const res = await fetch("/api/cron/fetch-news?limit=1", {
+          method: "POST",
+          headers,
+        });
+        const rawText = await res.text();
+
+        let data: {
           ok?: boolean;
           inserted?: number;
           modelUsed?: string;
           message?: string;
           error?: string;
+          timingsMs?: Record<string, number>;
           articles?: { slug: string; title: string }[];
-        };
-      } catch {
-        data = null;
+        } | null = null;
+
+        try {
+          data = JSON.parse(rawText) as typeof data;
+        } catch {
+          data = null;
+        }
+
+        if (!res.ok || !data?.ok) {
+          const fallbackDetail = rawText.trim()
+            ? rawText
+                .replace(/<[^>]+>/g, " ")
+                .replace(/\s+/g, " ")
+                .trim()
+                .slice(0, 260)
+            : "ไม่มีข้อความตอบกลับจากเซิร์ฟเวอร์";
+          const timingNote = data?.timingsMs
+            ? ` [${JSON.stringify(data.timingsMs)}]`
+            : "";
+          const errMsg =
+            (data?.error ||
+              `ดึงข่าวรอบที่ ${round} ไม่สำเร็จ (HTTP ${res.status}): ${fallbackDetail}`) +
+            timingNote;
+
+          setNewsResult({
+            ok: collectedArticles.length > 0,
+            message:
+              collectedArticles.length > 0
+                ? `ดึงได้ ${collectedArticles.length} ข่าว แล้วพบข้อผิดพลาดในรอบที่ ${round}: ${errMsg}`
+                : errMsg,
+            articles: collectedArticles,
+          });
+          showToast(errMsg);
+          return;
+        }
+
+        if (data.modelUsed) lastModelUsed = data.modelUsed;
+        const added = data.articles ?? [];
+        if (added.length > 0) {
+          collectedArticles.push(...added);
+          setNewsResult({
+            ok: true,
+            message: `ดึงสำเร็จ ${collectedArticles.length}/${TOTAL_ROUNDS} ข่าว${lastModelUsed ? ` (${lastModelUsed})` : ""}...`,
+            articles: [...collectedArticles],
+          });
+        }
+
+        // Stop early if feeds have no more unseen articles
+        if ((data.inserted ?? 0) === 0) {
+          break;
+        }
       }
 
-      if (!res.ok || !data?.ok) {
-        const fallbackDetail = rawText.trim()
-          ? rawText.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 260)
-          : "ไม่มีข้อความตอบกลับจากเซิร์ฟเวอร์";
-        const errMsg =
-          data?.error || `ดึงข่าวไม่สำเร็จ (HTTP ${res.status}): ${fallbackDetail}`;
-        setNewsResult({ ok: false, message: errMsg });
-        showToast(errMsg);
-        return;
-      }
-
-      const count = data.inserted ?? 0;
-      const modelNote = data.modelUsed ? ` (${data.modelUsed})` : "";
-      const msg =
-        count > 0
-          ? `ดึงและสรุปสกู๊ปข่าวเกมใหม่สำเร็จ ${count} ข่าว${modelNote}!`
-          : data.message || "ข่าวล่าสุดทั้งหมดมีอยู่ในระบบแล้ว (ไม่มีข่าวใหม่เพิ่ม)";
-      setNewsResult({ ok: true, message: msg, articles: data.articles });
-      showToast(msg);
+      const finalMsg =
+        collectedArticles.length > 0
+          ? `ดึงและสรุปสกู๊ปข่าวเกมใหม่สำเร็จ ${collectedArticles.length} ข่าว${lastModelUsed ? ` (${lastModelUsed})` : ""}!`
+          : "ข่าวล่าสุดทั้งหมดมีอยู่ในระบบแล้ว (ไม่มีข่าวใหม่เพิ่ม)";
+      setNewsResult({
+        ok: true,
+        message: finalMsg,
+        articles: collectedArticles,
+      });
+      showToast(finalMsg);
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err);
       const msg = `เชื่อมต่อ /api/cron/fetch-news ไม่สำเร็จ: ${detail}`;
-      setNewsResult({ ok: false, message: msg });
+      setNewsResult({
+        ok: collectedArticles.length > 0,
+        message: msg,
+        articles: collectedArticles,
+      });
       showToast(msg);
     } finally {
       setFetchingNews(false);
+      setFetchNewsProgress(null);
     }
   };
 
@@ -357,7 +409,7 @@ export default function AdminPage() {
             ) : (
               <Newspaper className="h-3.5 w-3.5" />
             )}
-            <span>{fetchingNews ? "กำลังดึงและสรุปข่าว..." : "ดึงข่าวเกมเดี๋ยวนี้"}</span>
+            <span>{fetchNewsProgress ?? "ดึงข่าวเกมเดี๋ยวนี้"}</span>
           </button>
           <button
             type="button"

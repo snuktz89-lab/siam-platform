@@ -10,8 +10,8 @@ export const preferredRegion = "sin1";
 
 const ADMIN_UID = "68ab4b95-03d3-46f8-b40c-38c479ad5f41";
 const ADMIN_EMAIL = "snuktz89@gmail.com";
-const MAX_NEWS_PER_RUN = 3;
-const MAX_RSS_BYTES = 180_000; // Cap large feeds (e.g. 2.2MB PC Gamer RSS) to first 180KB for sub-second parsing
+const DEFAULT_LIMIT = 1;
+const MAX_LIMIT = 3;
 
 interface RssSource {
   name: string;
@@ -29,8 +29,7 @@ interface RawFeedItem {
   defaultCategory: "indie" | "general";
 }
 
-interface GeminiNewsScoop {
-  index: number;
+interface GeminiSingleScoop {
   title: string;
   summary: string;
   category: "featured" | "breaking" | "indie" | "thai" | "general";
@@ -38,6 +37,7 @@ interface GeminiNewsScoop {
   is_breaking: boolean;
 }
 
+// Lightweight, fast gaming RSS feeds only (Gematsu ~35KB, Steam News ~60KB)
 const RSS_SOURCES: RssSource[] = [
   {
     name: "Gematsu",
@@ -49,17 +49,8 @@ const RSS_SOURCES: RssSource[] = [
     url: "https://store.steampowered.com/feeds/news.xml",
     defaultCategory: "general",
   },
-  {
-    name: "PC Gamer",
-    url: "https://www.pcgamer.com/rss/",
-    defaultCategory: "general",
-  },
 ];
 
-/**
- * Builds Supabase REST auth headers supporting BOTH new `sb_secret_...` opaque keys
- * (sent via `apikey` only, per Supabase gateway docs) and legacy JWT `service_role` keys.
- */
 function buildSupabaseSecretHeaders(
   secretKey: string,
   extra: Record<string, string> = {}
@@ -97,6 +88,8 @@ async function verifyAdminRequest(
   if (authHeader.startsWith("Bearer ")) {
     const token = authHeader.slice(7).trim();
     if (token) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3000);
       try {
         const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
           method: "GET",
@@ -104,6 +97,7 @@ async function verifyAdminRequest(
             apikey: supabaseAnonKey,
             Authorization: `Bearer ${token}`,
           },
+          signal: ctrl.signal,
           cache: "no-store",
         });
         if (res.ok) {
@@ -112,6 +106,8 @@ async function verifyAdminRequest(
         }
       } catch {
         // Fall through to cookie check
+      } finally {
+        clearTimeout(timer);
       }
     }
   }
@@ -192,7 +188,7 @@ function parseRssXml(xml: string, source: RssSource): RawFeedItem[] {
   const items: RawFeedItem[] = [];
   const itemMatches = xml.match(/<item\b[\s\S]*?<\/item>/gi) ?? [];
 
-  for (const block of itemMatches.slice(0, 5)) {
+  for (const block of itemMatches.slice(0, 8)) {
     const rawTitle = extractTag(block, "title");
     const rawLink = extractTag(block, "link");
     const rawDesc =
@@ -204,7 +200,7 @@ function parseRssXml(xml: string, source: RssSource): RawFeedItem[] {
     const link = decodeXmlEntities(rawLink).trim();
     if (!title || !/^https?:\/\//i.test(link)) continue;
 
-    const snippet = stripHtml(rawDesc).slice(0, 360);
+    const snippet = stripHtml(rawDesc).slice(0, 320);
     const imageUrl = extractImageFromItem(block, rawDesc);
 
     let publishedAt = new Date().toISOString();
@@ -229,39 +225,9 @@ function parseRssXml(xml: string, source: RssSource): RawFeedItem[] {
   return items;
 }
 
-async function readBoundedText(
-  res: Response,
-  maxBytes: number
-): Promise<string> {
-  if (!res.body) {
-    return (await res.text()).slice(0, maxBytes);
-  }
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder("utf-8");
-  let received = 0;
-  let result = "";
-
-  try {
-    while (received < maxBytes) {
-      const { done, value } = await reader.read();
-      if (done || !value) break;
-      received += value.byteLength;
-      result += decoder.decode(value, { stream: true });
-    }
-    result += decoder.decode();
-  } finally {
-    try {
-      await reader.cancel();
-    } catch {
-      // Ignore cancel errors
-    }
-  }
-  return result;
-}
-
 async function fetchSourceFeed(source: RssSource): Promise<RawFeedItem[]> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+  const timer = setTimeout(() => controller.abort(), 3000);
   try {
     const res = await fetch(source.url, {
       method: "GET",
@@ -274,7 +240,7 @@ async function fetchSourceFeed(source: RssSource): Promise<RawFeedItem[]> {
       cache: "no-store",
     });
     if (!res.ok) return [];
-    const xml = await readBoundedText(res, MAX_RSS_BYTES);
+    const xml = await res.text();
     return parseRssXml(xml, source);
   } catch {
     return [];
@@ -296,51 +262,38 @@ function makeNewsSlug(englishTitle: string): string {
   return `siam-news-${Date.now().toString(36).slice(-5)}-${suffix}`;
 }
 
-function extractJsonArray(rawText: string): GeminiNewsScoop[] {
+function extractJsonObject(rawText: string): GeminiSingleScoop {
   const cleaned = rawText
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/i, "")
     .trim();
 
-  const start = cleaned.indexOf("[");
-  const end = cleaned.lastIndexOf("]");
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
   if (start === -1 || end === -1 || end <= start) {
-    throw new Error(
-      `Gemini ตอบกลับไม่ใช่ JSON Array (ตัวอย่างข้อความ: ${cleaned.slice(0, 140)})`
-    );
+    throw new Error(`Gemini ไม่ได้คืน JSON Object: ${cleaned.slice(0, 120)}`);
   }
-  return JSON.parse(cleaned.slice(start, end + 1)) as GeminiNewsScoop[];
+  return JSON.parse(cleaned.slice(start, end + 1)) as GeminiSingleScoop;
 }
 
-async function summarizeItemsWithGemini(
-  items: RawFeedItem[],
+async function summarizeSingleItemFast(
+  item: RawFeedItem,
   apiKey: string
-): Promise<{ scoops: GeminiNewsScoop[]; modelUsed: string }> {
-  const client = new GoogleGenAI({ apiKey: apiKey.trim() });
+): Promise<{ scoop: GeminiSingleScoop; modelUsed: string }> {
+  const client = new GoogleGenAI({
+    apiKey: apiKey.trim(),
+    httpOptions: { timeout: 12_000 },
+  });
 
-  const inputPayload = items.map((item, index) => ({
-    index,
-    source: item.sourceName,
-    headline: item.title,
-    snippet: item.snippet,
-  }));
+  // Compact Thai prompt -> fast ~1-2s response with max_output_tokens=380 & minimal thinking
+  const prompt = `สรุปข่าวเกมนี้เป็นสกู๊ปภาษาไทยสั้นๆ สำหรับเว็บ SIAM (ห้ามแปลคำต่อคำ) ตอบเป็น JSON Object เท่านั้น:
+{"title":"พาดหัวไทยสั้นคมไม่เกิน 110 ตัวอักษร","summary":"สรุปสกู๊ป 2-3 ประโยคภาษาไทย\\n• จุดเด่น 1\\n• จุดเด่น 2","category":"indie|thai|featured|breaking|general","is_featured":false,"is_breaking":false}
+แหล่งข่าว: ${item.sourceName}
+หัวข้อ: ${item.title}
+โปรย: ${item.snippet}`;
 
-  const prompt = `คุณคือบรรณาธิการข่าวเกมของ SIAM (www.siamgamehub.com)
-เรียบเรียงหัวข้อและคำโปรยภาษาอังกฤษด้านล่างเป็นสกู๊ปข่าวเกมภาษาไทยที่อ่านสนุก กระชับ (ห้ามคัดลอกต้นฉบับคำต่อคำ)
-
-คืนค่าเป็น JSON Array เท่านั้น แต่ละ object มีฟิลด์:
-- "index": ตัวเลขลำดับตรงกับต้นทาง
-- "title": พาดหัวข่าวภาษาไทยไม่เกิน 120 ตัวอักษร
-- "summary": สรุปสกู๊ป 3–4 ประโยค แล้วขึ้นบรรทัดใหม่ด้วยจุดเด่น 2–3 ข้อขึ้นต้นด้วย "• "
-- "category": เลือกจาก "featured", "breaking", "indie", "thai", "general"
-- "is_featured": true เฉพาะข่าวเด่นที่สุด 1 ข่าว (ที่เหลือ false)
-- "is_breaking": true เฉพาะข่าวด่วนสำคัญจริงๆ (อย่างมาก 1 ข่าว)
-
-ข้อมูลต้นทาง:
-${JSON.stringify(inputPayload)}`;
-
-  // Use current fast Gemini models (gemini-helium primary, gemini-3.5-flash-lite fallback)
-  const candidateModels = ["gemini-helium", "gemini-3.5-flash-lite"];
+  // Fastest current Gemini models (substituting for deprecated gemini-2.5-flash)
+  const candidateModels = ["gemini-3.5-flash-lite", "gemini-helium"];
   const errors: string[] = [];
 
   for (const model of candidateModels) {
@@ -349,10 +302,14 @@ ${JSON.stringify(inputPayload)}`;
         model,
         input: prompt,
         store: false,
+        generation_config: {
+          max_output_tokens: 380,
+          thinking_level: "minimal",
+        },
       });
       const text = interaction.output_text ?? "";
-      const scoops = extractJsonArray(text);
-      return { scoops, modelUsed: model };
+      const scoop = extractJsonObject(text);
+      return { scoop, modelUsed: model };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       errors.push(`${model}: ${msg}`);
@@ -363,7 +320,16 @@ ${JSON.stringify(inputPayload)}`;
 }
 
 async function handleFetchNews(request: NextRequest) {
+  const t0 = Date.now();
+  const timingsMs: Record<string, number> = {};
+
   try {
+    const urlObj = new URL(request.url);
+    const limitParam = Number(urlObj.searchParams.get("limit") ?? DEFAULT_LIMIT);
+    const limit = Number.isFinite(limitParam)
+      ? Math.max(1, Math.min(MAX_LIMIT, Math.floor(limitParam)))
+      : DEFAULT_LIMIT;
+
     const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(
       /\/+$/,
       ""
@@ -372,12 +338,14 @@ async function handleFetchNews(request: NextRequest) {
     const cronSecret = process.env.CRON_SECRET;
     const authHeader = request.headers.get("authorization");
 
+    const tAuth = Date.now();
     const hasValidCronSecret = Boolean(
       cronSecret && authHeader === `Bearer ${cronSecret}`
     );
     const isVerifiedAdmin = hasValidCronSecret
       ? false
       : await verifyAdminRequest(request, supabaseUrl, supabaseAnonKey);
+    timingsMs.auth = Date.now() - tAuth;
 
     if (!hasValidCronSecret && !isVerifiedAdmin) {
       return NextResponse.json(
@@ -415,48 +383,28 @@ async function handleFetchNews(request: NextRequest) {
       );
     }
 
-    // 1. Fetch RSS feeds in parallel (bounded bytes & 5s timeout to prevent Hobby timeouts)
-    const feedResults = await Promise.all(RSS_SOURCES.map(fetchSourceFeed));
-    const rawCombined: RawFeedItem[] = [];
-    for (let i = 0; i < 3; i++) {
-      for (const list of feedResults) {
-        if (list[i]) rawCombined.push(list[i]);
-      }
-    }
-
-    const seenInBatch = new Set<string>();
-    const uniqueBatch: RawFeedItem[] = [];
-    for (const item of rawCombined) {
-      if (!seenInBatch.has(item.link)) {
-        seenInBatch.add(item.link);
-        uniqueBatch.push(item);
-      }
-    }
-
-    if (uniqueBatch.length === 0) {
-      return NextResponse.json({
-        ok: true,
-        inserted: 0,
-        message: "ไม่สามารถดึงรายการข่าวจาก RSS Feed ต้นทางได้ในขณะนี้",
-      });
-    }
-
-    // 2. Check existing source_url values in Supabase (works with both sb_secret_... and legacy JWT)
-    const existingRes = await fetch(
-      `${supabaseUrl}/rest/v1/news_articles?select=source_url&order=created_at.desc&limit=200`,
-      {
-        method: "GET",
-        headers: buildSupabaseSecretHeaders(serviceRoleKey),
-        cache: "no-store",
-      }
-    );
+    // 1. Fetch lightweight RSS feeds & existing Supabase source_urls IN PARALLEL!
+    const tRssDb = Date.now();
+    const [feedResults, existingRes] = await Promise.all([
+      Promise.all(RSS_SOURCES.map(fetchSourceFeed)),
+      fetch(
+        `${supabaseUrl}/rest/v1/news_articles?select=source_url&order=created_at.desc&limit=200`,
+        {
+          method: "GET",
+          headers: buildSupabaseSecretHeaders(serviceRoleKey),
+          cache: "no-store",
+        }
+      ),
+    ]);
+    timingsMs.rssAndDbRead = Date.now() - tRssDb;
 
     if (!existingRes.ok) {
       const errBody = await existingRes.text();
       return NextResponse.json(
         {
           ok: false,
-          error: `เชื่อมต่อ Supabase (อ่าน news_articles) ไม่สำเร็จ (HTTP ${existingRes.status}): ${errBody.slice(0, 260)}`,
+          timingsMs,
+          error: `เชื่อมต่อ Supabase (อ่าน news_articles) ไม่สำเร็จ (HTTP ${existingRes.status}): ${errBody.slice(0, 240)}`,
         },
         { status: 500 }
       );
@@ -466,37 +414,35 @@ async function handleFetchNews(request: NextRequest) {
     const existingRows = (await existingRes.json()) as { source_url: string }[];
     for (const r of existingRows) existingUrls.add(r.source_url);
 
-    const newCandidates = uniqueBatch
-      .filter((item) => !existingUrls.has(item.link))
-      .slice(0, MAX_NEWS_PER_RUN);
+    // Interleave feeds so both Gematsu & Steam News appear cleanly
+    const rawCombined: RawFeedItem[] = [];
+    for (let i = 0; i < 8; i++) {
+      for (const list of feedResults) {
+        if (list[i]) rawCombined.push(list[i]);
+      }
+    }
 
-    if (newCandidates.length === 0) {
+    const seenInBatch = new Set<string>();
+    const candidates: RawFeedItem[] = [];
+    for (const item of rawCombined) {
+      if (seenInBatch.has(item.link) || existingUrls.has(item.link)) continue;
+      seenInBatch.add(item.link);
+      candidates.push(item);
+      if (candidates.length >= limit) break;
+    }
+
+    if (candidates.length === 0) {
+      timingsMs.total = Date.now() - t0;
       return NextResponse.json({
         ok: true,
         inserted: 0,
-        skipped: uniqueBatch.length,
+        timingsMs,
         message: "ข่าวล่าสุดทั้งหมดมีอยู่ในระบบแล้ว (ไม่มีข่าวใหม่เพิ่ม)",
       });
     }
 
-    // 3. Rewrite into original Thai scoops via Gemini API (max 3 articles per run)
-    let scoops: GeminiNewsScoop[];
-    let modelUsed = "";
-    try {
-      const res = await summarizeItemsWithGemini(newCandidates, geminiApiKey);
-      scoops = res.scoops;
-      modelUsed = res.modelUsed;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return NextResponse.json(
-        {
-          ok: false,
-          error: `Gemini API สรุปข่าวไม่สำเร็จ: ${msg.slice(0, 350)}`,
-        },
-        { status: 502 }
-      );
-    }
-
+    // 2. Summarize selected candidate(s) with fast Gemini model
+    const tGem = Date.now();
     const validCategories = new Set([
       "featured",
       "breaking",
@@ -506,9 +452,30 @@ async function handleFetchNews(request: NextRequest) {
     ]);
 
     const rowsToInsert = [];
-    for (const scoop of scoops) {
-      const src = newCandidates[scoop.index];
-      if (!src) continue;
+    let modelUsed = "";
+    const isFirstEverBatch = existingUrls.size === 0;
+
+    for (let idx = 0; idx < candidates.length; idx++) {
+      const src = candidates[idx];
+      let scoop: GeminiSingleScoop;
+      try {
+        const res = await summarizeSingleItemFast(src, geminiApiKey);
+        scoop = res.scoop;
+        modelUsed = res.modelUsed;
+      } catch (err) {
+        timingsMs.gemini = Date.now() - tGem;
+        timingsMs.total = Date.now() - t0;
+        const msg = err instanceof Error ? err.message : String(err);
+        return NextResponse.json(
+          {
+            ok: false,
+            timingsMs,
+            error: `Gemini API สรุปข่าวไม่สำเร็จ: ${msg.slice(0, 320)}`,
+          },
+          { status: 502 }
+        );
+      }
+
       const title = String(scoop.title ?? "").trim();
       const summary = String(scoop.summary ?? "").trim();
       if (title.length < 2 || summary.length < 10) continue;
@@ -525,23 +492,27 @@ async function handleFetchNews(request: NextRequest) {
         source_name: src.sourceName,
         source_url: src.link,
         image_url: src.imageUrl,
-        is_featured: Boolean(scoop.is_featured),
+        is_featured: Boolean(scoop.is_featured) || (isFirstEverBatch && idx === 0),
         is_breaking: Boolean(scoop.is_breaking),
         published_at: src.publishedAt,
       });
     }
+    timingsMs.gemini = Date.now() - tGem;
 
     if (rowsToInsert.length === 0) {
+      timingsMs.total = Date.now() - t0;
       return NextResponse.json(
         {
           ok: false,
-          error: "Gemini ไม่ได้ส่งข้อมูลสกู๊ปที่ถูกต้องกลับมา กรุณาลองใหม่อีกครั้ง",
+          timingsMs,
+          error: "Gemini ไม่ได้ส่งข้อมูลสกู๊ปที่ถูกต้องกลับมา กรุณาลองใหม่",
         },
         { status: 502 }
       );
     }
 
-    // 4. Insert deduplicated rows into Supabase `public.news_articles`
+    // 3. Insert into Supabase `public.news_articles`
+    const tInsert = Date.now();
     const insertRes = await fetch(
       `${supabaseUrl}/rest/v1/news_articles?on_conflict=source_url`,
       {
@@ -553,13 +524,16 @@ async function handleFetchNews(request: NextRequest) {
         body: JSON.stringify(rowsToInsert),
       }
     );
+    timingsMs.dbInsert = Date.now() - tInsert;
 
     if (!insertRes.ok) {
       const errBody = await insertRes.text();
+      timingsMs.total = Date.now() - t0;
       return NextResponse.json(
         {
           ok: false,
-          error: `บันทึกข่าวลง Supabase ไม่สำเร็จ (HTTP ${insertRes.status}): ${errBody.slice(0, 280)}`,
+          timingsMs,
+          error: `บันทึกข่าวลง Supabase ไม่สำเร็จ (HTTP ${insertRes.status}): ${errBody.slice(0, 260)}`,
         },
         { status: 500 }
       );
@@ -577,18 +551,22 @@ async function handleFetchNews(request: NextRequest) {
       // Non-fatal
     }
 
+    timingsMs.total = Date.now() - t0;
     return NextResponse.json({
       ok: true,
       inserted: inserted.length,
       modelUsed,
+      timingsMs,
       articles: inserted.map((a) => ({ slug: a.slug, title: a.title })),
     });
   } catch (err) {
+    timingsMs.total = Date.now() - t0;
     const msg = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
       {
         ok: false,
-        error: `Unhandled server error ใน /api/cron/fetch-news: ${msg.slice(0, 320)}`,
+        timingsMs,
+        error: `Unhandled server error ใน /api/cron/fetch-news: ${msg.slice(0, 300)}`,
       },
       { status: 500 }
     );
