@@ -17,6 +17,7 @@ import {
   formatNewsFullDateThai,
   getNewsCategoryLabel,
 } from "@/lib/news";
+import { NewsImage } from "@/components/NewsImage";
 
 export const dynamic = "force-dynamic";
 
@@ -143,16 +144,17 @@ export default async function NewsArticlePage({ params }: PageProps) {
           </div>
         </div>
 
-        {/* Cover Image */}
-        {article.image_url && (
-          <div className="aspect-video w-full overflow-hidden border-y border-[#27272A] bg-[#09090B]">
-            <img
-              src={article.image_url}
-              alt={article.title}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        )}
+        {/* Cover Image (with no-referrer + SIAM fallback) */}
+        <div className="aspect-video w-full overflow-hidden border-y border-[#27272A] bg-[#09090B]">
+          <NewsImage
+            src={article.image_url}
+            alt={article.title}
+            sourceName={article.source_name}
+            size="hero"
+            loading="eager"
+            className="h-full w-full object-cover"
+          />
+        </div>
 
         {/* Thai Scoop Content */}
         <div className="p-5 sm:p-8">

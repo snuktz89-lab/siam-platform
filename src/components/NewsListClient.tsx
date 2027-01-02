@@ -19,6 +19,7 @@ import {
   type NewsArticle,
   type NewsFilter,
 } from "@/lib/news";
+import { NewsImage } from "@/components/NewsImage";
 
 interface NewsListClientProps {
   initialArticles: NewsArticle[];
@@ -180,20 +181,14 @@ export function NewsListClient({ initialArticles }: NewsListClientProps) {
               href={`/news/${featuredArticle.slug}`}
               className="relative block aspect-video overflow-hidden bg-[#09090B] lg:col-span-7"
             >
-              {featuredArticle.image_url ? (
-                <img
-                  src={featuredArticle.image_url}
-                  alt={featuredArticle.title}
-                  className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#18181C] via-[#121215] to-[#09090B] p-6 text-center">
-                  <Newspaper className="h-10 w-10 text-[#F97316]" />
-                  <p className="mt-2 text-xs font-bold uppercase tracking-[0.25em] text-[#F97316]">
-                    SIAM NEWS
-                  </p>
-                </div>
-              )}
+              <NewsImage
+                src={featuredArticle.image_url}
+                alt={featuredArticle.title}
+                sourceName={featuredArticle.source_name}
+                size="hero"
+                loading="eager"
+                className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+              />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B]/70 via-transparent to-transparent" />
               <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                 <span className="rounded-[2px] bg-[#F97316] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#09090B]">
@@ -320,21 +315,14 @@ export function NewsListClient({ initialArticles }: NewsListClientProps) {
                   href={`/news/${article.slug}`}
                   className="relative block aspect-video overflow-hidden bg-[#09090B]"
                 >
-                  {article.image_url ? (
-                    <img
-                      src={article.image_url}
-                      alt={article.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#18181C] to-[#09090B] p-4">
-                      <Newspaper className="h-7 w-7 text-[#F97316]/80" />
-                      <span className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#71717A]">
-                        {article.source_name}
-                      </span>
-                    </div>
-                  )}
+                  <NewsImage
+                    src={article.image_url}
+                    alt={article.title}
+                    sourceName={article.source_name}
+                    size="card"
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                  />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#121215]/80 via-transparent to-transparent" />
                   <div className="absolute left-2 top-2 flex flex-wrap gap-1">
                     {article.is_breaking && (
