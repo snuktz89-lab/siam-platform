@@ -91,8 +91,8 @@ export function Footer() {
                 ชุมชน (Webboard)
               </Link>
               <Link
-                href="/under-construction?feature=ข่าวสารและอัปเดตเกมไทย"
-                className="transition-colors hover:text-[#F97316]"
+                href="/news"
+                className="font-medium text-[#FAFAFA] transition-colors hover:text-[#F97316]"
               >
                 ข่าวสารอัปเดต
               </Link>

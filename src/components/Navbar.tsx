@@ -37,8 +37,9 @@ const SUBBAR_LINKS = [
   },
   {
     label: "ข่าวสาร",
-    href: "/under-construction?feature=ข่าวสารและอัปเดตเกมไทย",
+    href: "/news",
     icon: Newspaper,
+    matchPrefix: "/news",
   },
   {
     label: "ดาวน์โหลด Launcher",
