@@ -1,8 +1,77 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { createServerClient } from "@supabase/ssr";
 import { GoogleGenAI } from "@google/genai";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
+
+const ADMIN_UID = "68ab4b95-03d3-46f8-b40c-38c479ad5f41";
+const ADMIN_EMAIL = "snuktz89@gmail.com";
+
+function isVerifiedAdminUser(
+  user: { id?: string; email?: string | null } | null | undefined
+): boolean {
+  if (!user?.id || !user?.email) return false;
+  return (
+    user.id === ADMIN_UID &&
+    user.email.trim().toLowerCase() === ADMIN_EMAIL
+  );
+}
+
+async function verifyAdminRequest(
+  request: NextRequest,
+  supabaseUrl: string,
+  supabaseAnonKey: string
+): Promise<boolean> {
+  if (!supabaseUrl || !supabaseAnonKey) return false;
+
+  // 1. Verify Bearer token from logged-in Admin browser session
+  const authHeader = request.headers.get("authorization") ?? "";
+  if (authHeader.startsWith("Bearer ")) {
+    const token = authHeader.slice(7).trim();
+    if (token) {
+      try {
+        const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+          method: "GET",
+          headers: {
+            apikey: supabaseAnonKey,
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const user = (await res.json()) as { id?: string; email?: string };
+          if (isVerifiedAdminUser(user)) return true;
+        }
+      } catch {
+        // Fall through to cookie check
+      }
+    }
+  }
+
+  // 2. Fallback: verify Supabase Auth SSR session cookies
+  try {
+    const cookieStore = await cookies();
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll() {
+          // Read-only verification
+        },
+      },
+    });
+    const { data } = await supabase.auth.getUser();
+    if (isVerifiedAdminUser(data.user)) return true;
+  } catch {
+    return false;
+  }
+
+  return false;
+}
 
 interface RssSource {
   name: string;
@@ -222,20 +291,28 @@ ${JSON.stringify(inputPayload, null, 2)}`;
 }
 
 async function handleFetchNews(request: NextRequest) {
-  const cronSecret = process.env.CRON_SECRET;
-  const authHeader = request.headers.get("authorization");
-
-  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
-    return NextResponse.json(
-      { error: "Unauthorized: invalid or missing CRON_SECRET" },
-      { status: 401 }
-    );
-  }
-
   const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(
     /\/+$/,
     ""
   );
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+  const cronSecret = process.env.CRON_SECRET;
+  const authHeader = request.headers.get("authorization");
+
+  const hasValidCronSecret = Boolean(
+    cronSecret && authHeader === `Bearer ${cronSecret}`
+  );
+  const isVerifiedAdmin = hasValidCronSecret
+    ? false
+    : await verifyAdminRequest(request, supabaseUrl, supabaseAnonKey);
+
+  if (!hasValidCronSecret && !isVerifiedAdmin) {
+    return NextResponse.json(
+      { error: "Unauthorized: ต้องใช้ CRON_SECRET หรือสิทธิ์ล็อกอิน Admin เท่านั้น" },
+      { status: 401 }
+    );
+  }
+
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const geminiApiKey = process.env.GEMINI_API_KEY;
 
@@ -243,7 +320,7 @@ async function handleFetchNews(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables",
+          "ขาด Environment Variable: SUPABASE_SERVICE_ROLE_KEY (กรุณาเพิ่มใน Vercel → Settings → Environment Variables แล้ว Redeploy)",
       },
       { status: 500 }
     );
@@ -251,7 +328,10 @@ async function handleFetchNews(request: NextRequest) {
 
   if (!geminiApiKey) {
     return NextResponse.json(
-      { error: "Missing GEMINI_API_KEY environment variable" },
+      {
+        error:
+          "ขาด Environment Variable: GEMINI_API_KEY (กรุณาเพิ่มใน Vercel → Settings → Environment Variables แล้ว Redeploy)",
+      },
       { status: 500 }
     );
   }
@@ -395,6 +475,12 @@ async function handleFetchNews(request: NextRequest) {
   }
 
   const inserted = (await insertRes.json()) as { id: string; slug: string; title: string }[];
+
+  try {
+    revalidatePath("/news");
+  } catch {
+    // Non-fatal
+  }
 
   return NextResponse.json({
     ok: true,

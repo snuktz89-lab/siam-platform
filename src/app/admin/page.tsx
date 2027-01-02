@@ -14,9 +14,11 @@ import {
   Loader2,
   RefreshCw,
   Lock,
+  Newspaper,
 } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { CoverImageInput } from "@/components/CoverImageInput";
+import { getBrowserSupabaseAccessToken } from "@/lib/supabase";
 import {
   deleteAdminGame,
   fetchAllGamesForAdmin,
@@ -73,6 +75,57 @@ export default function AdminPage() {
   const [busyRowId, setBusyRowId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [previewFailedUrl, setPreviewFailedUrl] = useState<string | null>(null);
+  const [fetchingNews, setFetchingNews] = useState(false);
+  const [newsResult, setNewsResult] = useState<{
+    ok: boolean;
+    message: string;
+    articles?: { slug: string; title: string }[];
+  } | null>(null);
+
+  const handleFetchNewsNow = async () => {
+    setFetchingNews(true);
+    setNewsResult(null);
+    try {
+      const token = await getBrowserSupabaseAccessToken();
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      const res = await fetch("/api/cron/fetch-news", {
+        method: "POST",
+        headers,
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        inserted?: number;
+        message?: string;
+        error?: string;
+        articles?: { slug: string; title: string }[];
+      };
+
+      if (!res.ok || !data.ok) {
+        const errMsg = data.error || `ดึงข่าวไม่สำเร็จ (HTTP ${res.status})`;
+        setNewsResult({ ok: false, message: errMsg });
+        showToast(errMsg);
+        return;
+      }
+
+      const count = data.inserted ?? 0;
+      const msg =
+        count > 0
+          ? `ดึงและสรุปสกู๊ปข่าวเกมใหม่สำเร็จ ${count} ข่าว!`
+          : data.message || "ข่าวล่าสุดทั้งหมดมีอยู่ในระบบแล้ว (ไม่มีข่าวใหม่เพิ่ม)";
+      setNewsResult({ ok: true, message: msg, articles: data.articles });
+      showToast(msg);
+    } catch {
+      const msg = "เชื่อมต่อ /api/cron/fetch-news ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+      setNewsResult({ ok: false, message: msg });
+      showToast(msg);
+    } finally {
+      setFetchingNews(false);
+    }
+  };
 
   const loadGames = useCallback(async () => {
     setLoadingList(true);
@@ -271,7 +324,20 @@ export default function AdminPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleFetchNewsNow()}
+            disabled={fetchingNews}
+            className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#F97316] px-3.5 py-2 text-xs font-bold text-[#09090B] transition-colors hover:bg-[#EA580C] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {fetchingNews ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Newspaper className="h-3.5 w-3.5" />
+            )}
+            <span>{fetchingNews ? "กำลังดึงและสรุปข่าว..." : "ดึงข่าวเกมเดี๋ยวนี้"}</span>
+          </button>
           <button
             type="button"
             onClick={() => void loadGames()}
@@ -289,6 +355,42 @@ export default function AdminPage() {
           </Link>
         </div>
       </div>
+
+      {/* Live News Fetch Result Banner */}
+      {newsResult && (
+        <div
+          className={`mt-4 rounded-[2px] border p-4 text-xs ${
+            newsResult.ok
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
+              : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold">{newsResult.message}</p>
+            <Link
+              href="/news"
+              className="inline-flex items-center gap-1 font-bold text-[#F97316] hover:underline"
+            >
+              <span>เปิดดูหน้าข่าวสาร (/news)</span>
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          </div>
+          {newsResult.articles && newsResult.articles.length > 0 && (
+            <ul className="mt-2.5 space-y-1 border-t border-emerald-500/20 pt-2">
+              {newsResult.articles.map((art) => (
+                <li key={art.slug}>
+                  <Link
+                    href={`/news/${art.slug}`}
+                    className="text-[#FAFAFA] hover:text-[#F97316] hover:underline"
+                  >
+                    • {art.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {/* Add / Edit Game Form */}
       <section className="mt-5 rounded-[2px] border-l-2 border-[#FF5A1F] bg-[#121215] p-5">
