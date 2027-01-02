@@ -85,10 +85,10 @@ export function Footer() {
             </h3>
             <nav className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-[#A1A1AA]">
               <Link
-                href="/under-construction?feature=ชุมชนผู้เล่นและนักพัฒนา"
-                className="transition-colors hover:text-[#F97316]"
+                href="/community"
+                className="font-medium text-[#FAFAFA] transition-colors hover:text-[#F97316]"
               >
-                ชุมชน
+                ชุมชน (Webboard)
               </Link>
               <Link
                 href="/under-construction?feature=ข่าวสารและอัปเดตเกมไทย"

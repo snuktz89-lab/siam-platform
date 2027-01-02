@@ -28,11 +28,12 @@ interface NavItem {
   count?: number;
 }
 
-const UNDER_CONSTRUCTION_SUBLINKS = [
+const SUBBAR_LINKS = [
   {
     label: "ชุมชน",
-    href: "/under-construction?feature=ชุมชนผู้เล่นและนักพัฒนา",
+    href: "/community",
     icon: Users,
+    matchPrefix: "/community",
   },
   {
     label: "ข่าวสาร",
@@ -374,15 +375,24 @@ function NavbarInner() {
       <div className="border-t border-[#1E1E24] bg-[#101014]">
         <div className="no-scrollbar mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 overflow-x-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4 text-[11px] font-medium whitespace-nowrap">
-            {UNDER_CONSTRUCTION_SUBLINKS.map((sub) => {
+            {SUBBAR_LINKS.map((sub) => {
               const Icon = sub.icon;
+              const isSubActive = Boolean(
+                sub.matchPrefix && pathname.startsWith(sub.matchPrefix)
+              );
               return (
                 <Link
                   key={sub.label}
                   href={sub.href}
-                  className="inline-flex items-center gap-1.5 text-[#A1A1AA] transition-colors hover:text-[#F97316]"
+                  className={`inline-flex items-center gap-1.5 transition-colors ${
+                    isSubActive
+                      ? "font-bold text-[#F97316]"
+                      : "text-[#A1A1AA] hover:text-[#F97316]"
+                  }`}
                 >
-                  <Icon className="h-3 w-3 text-[#71717A]" />
+                  <Icon
+                    className={`h-3 w-3 ${isSubActive ? "text-[#F97316]" : "text-[#71717A]"}`}
+                  />
                   <span>{sub.label}</span>
                 </Link>
               );
