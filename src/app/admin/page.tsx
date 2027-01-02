@@ -114,7 +114,7 @@ export default function AdminPage() {
         });
         const rawText = await res.text();
 
-        let data: {
+        interface FetchNewsApiResponse {
           ok?: boolean;
           inserted?: number;
           modelUsed?: string;
@@ -122,10 +122,12 @@ export default function AdminPage() {
           error?: string;
           timingsMs?: Record<string, number>;
           articles?: { slug: string; title: string }[];
-        } | null = null;
+        }
+
+        let data: FetchNewsApiResponse | null = null;
 
         try {
-          data = JSON.parse(rawText) as typeof data;
+          data = JSON.parse(rawText) as FetchNewsApiResponse;
         } catch {
           data = null;
         }
