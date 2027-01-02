@@ -385,6 +385,7 @@ function NavbarInner() {
                 <Link
                   key={sub.label}
                   href={sub.href}
+                  prefetch={true}
                   className={`inline-flex items-center gap-1.5 transition-colors ${
                     isSubActive
                       ? "font-bold text-[#F97316]"

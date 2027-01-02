@@ -15,21 +15,24 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
+import { revalidateForumCache } from "@/app/community/actions";
 import {
   FORUM_CATEGORIES,
   FORUM_FILTER_OPTIONS,
+  FORUM_PAGE_SIZE,
   createForumPost,
-  fetchForumPosts,
+  fetchForumPostsPage,
   formatThaiDateTime,
   getAuthorInitials,
   getForumCategoryLabel,
   type ForumCategory,
   type ForumCategoryFilter,
-  type ForumPost,
+  type ForumPostSummary,
 } from "@/lib/forum";
 
 interface CommunityListClientProps {
-  initialPosts: ForumPost[];
+  initialPosts: ForumPostSummary[];
+  initialHasMore: boolean;
 }
 
 function getCategoryBadgeStyle(category: ForumCategory): string {
@@ -47,11 +50,14 @@ function getCategoryBadgeStyle(category: ForumCategory): string {
 
 export function CommunityListClient({
   initialPosts,
+  initialHasMore,
 }: CommunityListClientProps) {
   const router = useRouter();
   const { user, openAuthModal, showToast } = useStore();
 
-  const [posts, setPosts] = useState<ForumPost[]>(initialPosts);
+  const [posts, setPosts] = useState<ForumPostSummary[]>(initialPosts);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [selectedCategory, setSelectedCategory] =
     useState<ForumCategoryFilter>("all");
   const [query, setQuery] = useState("");
@@ -73,7 +79,6 @@ export function CommunityListClient({
       const matchesQuery =
         !q ||
         post.title.toLowerCase().includes(q) ||
-        post.content.toLowerCase().includes(q) ||
         post.author_name.toLowerCase().includes(q);
       return matchesCat && matchesQuery;
     });
@@ -91,9 +96,31 @@ export function CommunityListClient({
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    const fresh = await fetchForumPosts();
+    const { posts: fresh, hasMore: more } = await fetchForumPostsPage({
+      offset: 0,
+      limit: FORUM_PAGE_SIZE,
+      useCache: false,
+    });
     setPosts(fresh);
+    setHasMore(more);
     setRefreshing(false);
+  };
+
+  const handleLoadMore = async () => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    const { posts: nextPage, hasMore: more } = await fetchForumPostsPage({
+      offset: posts.length,
+      limit: FORUM_PAGE_SIZE,
+      useCache: false,
+    });
+    setPosts((prev) => {
+      const existingIds = new Set(prev.map((p) => p.id));
+      const uniqueNew = nextPage.filter((p) => !existingIds.has(p.id));
+      return [...prev, ...uniqueNew];
+    });
+    setHasMore(more);
+    setLoadingMore(false);
   };
 
   const handleCreatePost = async (e: React.FormEvent) => {
@@ -133,12 +160,25 @@ export function CommunityListClient({
       return;
     }
 
-    setPosts((prev) => [post, ...prev]);
+    // Optimistic list prepend + revalidate server cache in background
+    const summaryPost: ForumPostSummary = {
+      id: post.id,
+      title: post.title,
+      category: post.category,
+      user_id: post.user_id,
+      author_name: post.author_name,
+      author_avatar: post.author_avatar,
+      created_at: post.created_at,
+      updated_at: post.updated_at,
+      comment_count: 0,
+    };
+    setPosts((prev) => [summaryPost, ...prev]);
     setNewTitle("");
     setNewContent("");
     setNewCategory("general");
     setComposerOpen(false);
     showToast("ตั้งกระทู้ใหม่เรียบร้อยแล้ว!");
+    void revalidateForumCache(post.id);
     router.push(`/community/${post.id}`);
   };
 
@@ -214,7 +254,7 @@ export function CommunityListClient({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ค้นหากระทู้, เนื้อหา, ชื่อผู้โพสต์..."
+            placeholder="ค้นหาหัวข้อกระทู้, ชื่อผู้โพสต์..."
             aria-label="ค้นหากระทู้"
             className="h-9 w-full rounded-[2px] border border-[#27272A] bg-[#121215] pl-8 pr-7 text-xs text-[#FAFAFA] placeholder-[#71717A] focus:border-[#F97316] focus:outline-none"
           />
@@ -235,7 +275,7 @@ export function CommunityListClient({
       <section className="mt-4" aria-label="รายการกระทู้ล่าสุด">
         <div className="mb-2.5 flex items-center justify-between text-xs text-[#71717A]">
           <span>
-            แสดง {filteredPosts.length} จากทั้งหมด {posts.length} กระทู้
+            แสดง {filteredPosts.length} กระทู้ (โหลดหน้าละ {FORUM_PAGE_SIZE} กระทู้)
           </span>
           {!user && (
             <button
@@ -249,64 +289,82 @@ export function CommunityListClient({
         </div>
 
         {filteredPosts.length > 0 ? (
-          <div className="divide-y divide-[#27272A] overflow-hidden rounded-[2px] border border-[#27272A] bg-[#121215]">
-            {filteredPosts.map((post) => (
-              <Link
-                key={post.id}
-                href={`/community/${post.id}`}
-                className="group block p-4 transition-colors hover:bg-[#18181C] sm:p-5"
-              >
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center rounded-[2px] border px-2 py-0.5 text-[10px] font-bold ${getCategoryBadgeStyle(post.category)}`}
-                      >
-                        {getForumCategoryLabel(post.category)}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] text-[#71717A]">
-                        <Clock className="h-3 w-3" />
-                        <span>{formatThaiDateTime(post.created_at)}</span>
-                      </span>
-                    </div>
-
-                    <h2 className="mt-2 line-clamp-1 text-base font-bold text-[#FAFAFA] transition-colors group-hover:text-[#F97316]">
-                      {post.title}
-                    </h2>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#A1A1AA]">
-                      {post.content}
-                    </p>
-
-                    <div className="mt-3 flex items-center gap-2">
-                      {post.author_avatar ? (
-                        <img
-                          src={post.author_avatar}
-                          alt={post.author_name}
-                          className="h-5 w-5 rounded-[2px] object-cover"
-                        />
-                      ) : (
-                        <span className="flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#27272A] text-[10px] font-bold text-[#F97316]">
-                          {getAuthorInitials(post.author_name)}
+          <>
+            <div className="divide-y divide-[#27272A] overflow-hidden rounded-[2px] border border-[#27272A] bg-[#121215]">
+              {filteredPosts.map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/community/${post.id}`}
+                  prefetch={true}
+                  className="group block p-4 transition-colors hover:bg-[#18181C] sm:p-5"
+                >
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center rounded-[2px] border px-2 py-0.5 text-[10px] font-bold ${getCategoryBadgeStyle(post.category)}`}
+                        >
+                          {getForumCategoryLabel(post.category)}
                         </span>
-                      )}
-                      <span className="text-xs font-medium text-[#D4D4D8]">
-                        {post.author_name}
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[#71717A]">
+                          <Clock className="h-3 w-3" />
+                          <span>{formatThaiDateTime(post.created_at)}</span>
+                        </span>
+                      </div>
+
+                      <h2 className="mt-1.5 line-clamp-1 text-base font-bold text-[#FAFAFA] transition-colors group-hover:text-[#F97316]">
+                        {post.title}
+                      </h2>
+
+                      <div className="mt-2.5 flex items-center gap-2">
+                        {post.author_avatar ? (
+                          <img
+                            src={post.author_avatar}
+                            alt={post.author_name}
+                            className="h-5 w-5 rounded-[2px] object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#27272A] text-[10px] font-bold text-[#F97316]">
+                            {getAuthorInitials(post.author_name)}
+                          </span>
+                        )}
+                        <span className="text-xs font-medium text-[#D4D4D8]">
+                          {post.author_name}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Comment Count Box */}
+                    <div className="flex shrink-0 items-center gap-1.5 self-start rounded-[2px] border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs text-[#A1A1AA] group-hover:border-[#F97316]/40 sm:self-center">
+                      <MessageSquare className="h-3.5 w-3.5 text-[#F97316]" />
+                      <span className="font-semibold tabular-nums text-[#FAFAFA]">
+                        {post.comment_count}
                       </span>
+                      <span className="text-[11px] text-[#71717A]">ความเห็น</span>
                     </div>
                   </div>
+                </Link>
+              ))}
+            </div>
 
-                  {/* Comment Count Box */}
-                  <div className="flex shrink-0 items-center gap-1.5 self-start rounded-[2px] border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs text-[#A1A1AA] group-hover:border-[#F97316]/40">
-                    <MessageSquare className="h-3.5 w-3.5 text-[#F97316]" />
-                    <span className="font-semibold tabular-nums text-[#FAFAFA]">
-                      {post.comment_count}
-                    </span>
-                    <span className="text-[11px] text-[#71717A]">ความเห็น</span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+            {hasMore && (
+              <div className="mt-4 flex justify-center">
+                <button
+                  type="button"
+                  disabled={loadingMore}
+                  onClick={() => void handleLoadMore()}
+                  className="inline-flex items-center gap-2 rounded-[2px] border border-[#27272A] bg-[#121215] px-5 py-2.5 text-xs font-semibold text-[#FAFAFA] transition-colors hover:border-[#F97316] hover:text-[#F97316] disabled:opacity-50"
+                >
+                  {loadingMore && (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#F97316]" />
+                  )}
+                  <span>
+                    {loadingMore ? "กำลังโหลดเพิ่ม..." : "โหลดกระทู้เพิ่มเติม"}
+                  </span>
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="rounded-[2px] border border-[#27272A] bg-[#121215] px-6 py-14 text-center">
             <MessageSquare className="mx-auto h-8 w-8 text-[#F97316]" />

@@ -3,6 +3,8 @@ import { getBrowserSupabaseClient, supabaseConfig } from "@/lib/supabase";
 export type ForumCategory = "general" | "devlog" | "feedback" | "team";
 export type ForumCategoryFilter = "all" | ForumCategory;
 
+export const FORUM_PAGE_SIZE = 20;
+
 export const FORUM_CATEGORIES: {
   id: ForumCategory;
   label: string;
@@ -30,10 +32,10 @@ export function getForumCategoryLabel(category: string): string {
   return found ? found.shortLabel : "คุยทั่วไป";
 }
 
-export interface ForumPost {
+/** Lightweight card model for `/community` list (omits full `content` body). */
+export interface ForumPostSummary {
   id: string;
   title: string;
-  content: string;
   category: ForumCategory;
   user_id: string;
   author_name: string;
@@ -41,6 +43,10 @@ export interface ForumPost {
   created_at: string;
   updated_at: string;
   comment_count: number;
+}
+
+export interface ForumPost extends ForumPostSummary {
+  content: string;
 }
 
 export interface ForumComment {
@@ -53,10 +59,9 @@ export interface ForumComment {
   created_at: string;
 }
 
-interface RawPostRow {
+interface RawPostSummaryRow {
   id: string;
   title: string;
-  content: string;
   category: ForumCategory;
   user_id: string;
   author_name: string;
@@ -64,6 +69,10 @@ interface RawPostRow {
   created_at: string;
   updated_at: string;
   forum_comments?: { count: number }[];
+}
+
+interface RawPostFullRow extends RawPostSummaryRow {
+  content: string;
 }
 
 export function getAuthorInitials(name: string): string {
@@ -101,48 +110,77 @@ export function formatThaiDateTime(iso: string): string {
 }
 
 /**
- * Fetches latest forum posts with comment counts via Supabase PostgREST.
- * Works cleanly in both Server Components and Client Components.
+ * Fetches a lightweight page of forum threads (no `content` column) with comment counts.
+ * Uses Next.js ISR/tag caching (`revalidate: 30`) on Server Components and `no-store` for client refreshes.
  */
-export async function fetchForumPosts(): Promise<ForumPost[]> {
-  if (!supabaseConfig.isConfigured) return [];
+export async function fetchForumPostsPage(options?: {
+  offset?: number;
+  limit?: number;
+  useCache?: boolean;
+}): Promise<{ posts: ForumPostSummary[]; hasMore: boolean }> {
+  if (!supabaseConfig.isConfigured) {
+    return { posts: [], hasMore: false };
+  }
 
+  const offset = options?.offset ?? 0;
+  const limit = options?.limit ?? FORUM_PAGE_SIZE;
+  const useCache = options?.useCache ?? true;
+
+  // Select ONLY lightweight card fields (excludes large `content` text)
   const select =
-    "id,title,content,category,user_id,author_name,author_avatar,created_at,updated_at,forum_comments(count)";
-  const endpoint = `${supabaseConfig.url}/rest/v1/forum_posts?select=${encodeURIComponent(select)}&order=created_at.desc&limit=100`;
+    "id,title,category,user_id,author_name,author_avatar,created_at,updated_at,forum_comments(count)";
+  const endpoint = `${supabaseConfig.url}/rest/v1/forum_posts?select=${encodeURIComponent(select)}&order=created_at.desc&limit=${limit + 1}&offset=${offset}`;
 
   try {
-    const res = await fetch(endpoint, {
+    const fetchOptions: RequestInit & {
+      next?: { revalidate?: number; tags?: string[] };
+    } = {
       method: "GET",
       headers: {
         apikey: supabaseConfig.anonKey,
         Accept: "application/json",
       },
-      cache: "no-store",
-    });
-    if (!res.ok) return [];
-    const rows = (await res.json()) as RawPostRow[];
-    return rows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      content: row.content,
-      category: row.category,
-      user_id: row.user_id,
-      author_name: row.author_name || "สมาชิก SIAM",
-      author_avatar: row.author_avatar ?? null,
-      created_at: row.created_at,
-      updated_at: row.updated_at,
-      comment_count: row.forum_comments?.[0]?.count ?? 0,
-    }));
+    };
+
+    if (useCache) {
+      fetchOptions.next = { revalidate: 30, tags: ["forum-posts"] };
+    } else {
+      fetchOptions.cache = "no-store";
+    }
+
+    const res = await fetch(endpoint, fetchOptions);
+    if (!res.ok) return { posts: [], hasMore: false };
+
+    const rows = (await res.json()) as RawPostSummaryRow[];
+    const hasMore = rows.length > limit;
+    const sliced = hasMore ? rows.slice(0, limit) : rows;
+
+    return {
+      posts: sliced.map((row) => ({
+        id: row.id,
+        title: row.title,
+        category: row.category,
+        user_id: row.user_id,
+        author_name: row.author_name || "สมาชิก SIAM",
+        author_avatar: row.author_avatar ?? null,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+        comment_count: row.forum_comments?.[0]?.count ?? 0,
+      })),
+      hasMore,
+    };
   } catch {
-    return [];
+    return { posts: [], hasMore: false };
   }
 }
 
 /**
- * Fetches a single forum post and all its comments via Supabase PostgREST.
+ * Fetches a single forum post (full `content`) and all its comments in parallel.
  */
-export async function fetchForumThread(id: string): Promise<{
+export async function fetchForumThread(
+  id: string,
+  useCache = true
+): Promise<{
   post: ForumPost | null;
   comments: ForumComment[];
 }> {
@@ -150,7 +188,6 @@ export async function fetchForumThread(id: string): Promise<{
     return { post: null, comments: [] };
   }
 
-  // Basic UUID format check to avoid noisy 400 errors on invalid slugs
   if (
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
   ) {
@@ -162,20 +199,30 @@ export async function fetchForumThread(id: string): Promise<{
     Accept: "application/json",
   };
 
+  const fetchOpts: RequestInit & {
+    next?: { revalidate?: number; tags?: string[] };
+  } = useCache
+    ? {
+        method: "GET",
+        headers,
+        next: { revalidate: 30, tags: ["forum-posts", `forum-post-${id}`] },
+      }
+    : { method: "GET", headers, cache: "no-store" };
+
   try {
     const [postRes, commentsRes] = await Promise.all([
       fetch(
         `${supabaseConfig.url}/rest/v1/forum_posts?id=eq.${encodeURIComponent(id)}&select=id,title,content,category,user_id,author_name,author_avatar,created_at,updated_at`,
-        { method: "GET", headers, cache: "no-store" }
+        fetchOpts
       ),
       fetch(
         `${supabaseConfig.url}/rest/v1/forum_comments?post_id=eq.${encodeURIComponent(id)}&select=id,post_id,user_id,author_name,author_avatar,content,created_at&order=created_at.asc`,
-        { method: "GET", headers, cache: "no-store" }
+        fetchOpts
       ),
     ]);
 
     if (!postRes.ok) return { post: null, comments: [] };
-    const postRows = (await postRes.json()) as RawPostRow[];
+    const postRows = (await postRes.json()) as RawPostFullRow[];
     const row = postRows[0];
     if (!row) return { post: null, comments: [] };
 

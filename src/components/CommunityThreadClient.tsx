@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { isAdminEmail } from "@/lib/admin";
+import { revalidateForumCache } from "@/app/community/actions";
 import {
   FORUM_CATEGORIES,
   createForumComment,
@@ -107,6 +108,7 @@ export function CommunityThreadClient({
     setPost({ ...updated, comment_count: comments.length });
     setEditing(false);
     showToast("บันทึกการแก้ไขกระทู้แล้ว");
+    void revalidateForumCache(post.id);
   };
 
   const handleDeletePost = async () => {
@@ -125,6 +127,7 @@ export function CommunityThreadClient({
     }
 
     showToast("ลบกระทู้เรียบร้อยแล้ว");
+    await revalidateForumCache(post.id);
     router.push("/community");
     router.refresh();
   };
@@ -145,7 +148,21 @@ export function CommunityThreadClient({
       return;
     }
 
+    // Optimistic UI: append immediately so the user gets 0ms response
+    const tempId = `optimistic-${Date.now()}`;
+    const optimisticComment: ForumComment = {
+      id: tempId,
+      post_id: post.id,
+      user_id: user.id,
+      author_name: user.displayName,
+      author_avatar: user.avatarUrl ?? null,
+      content,
+      created_at: new Date().toISOString(),
+    };
+    setComments((prev) => [...prev, optimisticComment]);
+    setCommentText("");
     setSubmittingComment(true);
+
     const { comment, error } = await createForumComment({
       postId: post.id,
       userId: user.id,
@@ -156,27 +173,33 @@ export function CommunityThreadClient({
     setSubmittingComment(false);
 
     if (error || !comment) {
+      // Rollback optimistic insert on error
+      setComments((prev) => prev.filter((c) => c.id !== tempId));
+      setCommentText(content);
       setCommentError(`ส่งคอมเมนต์ไม่สำเร็จ: ${error ?? "เกิดข้อผิดพลาด"}`);
       return;
     }
 
-    setComments((prev) => [...prev, comment]);
-    setCommentText("");
+    setComments((prev) => prev.map((c) => (c.id === tempId ? comment : c)));
     showToast("ส่งความคิดเห็นเรียบร้อยแล้ว");
+    void revalidateForumCache(post.id);
   };
 
   const handleDeleteComment = async (commentId: string) => {
+    const backup = comments;
+    setComments((prev) => prev.filter((c) => c.id !== commentId));
     setDeletingCommentId(commentId);
     const { error } = await deleteForumComment(commentId);
     setDeletingCommentId(null);
 
     if (error) {
+      setComments(backup);
       showToast(`ลบคอมเมนต์ไม่สำเร็จ: ${error}`);
       return;
     }
 
-    setComments((prev) => prev.filter((c) => c.id !== commentId));
     showToast("ลบความคิดเห็นแล้ว");
+    void revalidateForumCache(post.id);
   };
 
   return (

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import React from "react";
-import { fetchForumPosts } from "@/lib/forum";
+import { FORUM_PAGE_SIZE, fetchForumPostsPage } from "@/lib/forum";
 import { CommunityListClient } from "@/components/CommunityListClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
+export const preferredRegion = "sin1";
 
 export const metadata: Metadata = {
   title: "ชุมชน (Webboard) — SIAM",
@@ -15,6 +16,12 @@ export const metadata: Metadata = {
 };
 
 export default async function CommunityPage() {
-  const posts = await fetchForumPosts();
-  return <CommunityListClient initialPosts={posts} />;
+  const { posts, hasMore } = await fetchForumPostsPage({
+    offset: 0,
+    limit: FORUM_PAGE_SIZE,
+    useCache: true,
+  });
+  return (
+    <CommunityListClient initialPosts={posts} initialHasMore={hasMore} />
+  );
 }
