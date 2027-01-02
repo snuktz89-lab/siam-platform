@@ -41,6 +41,7 @@ interface FormState {
   isAiAssisted: boolean;
   isFeatured: boolean;
   openExternal: boolean;
+  isInDevelopment: boolean;
 }
 
 const EMPTY_FORM: FormState = {
@@ -54,6 +55,7 @@ const EMPTY_FORM: FormState = {
   isAiAssisted: false,
   isFeatured: false,
   openExternal: false,
+  isInDevelopment: false,
 };
 
 export default function AdminPage() {
@@ -133,6 +135,9 @@ export default function AdminPage() {
       isAiAssisted: Boolean(row.is_ai_assisted),
       isFeatured: Boolean(row.is_featured),
       openExternal: Boolean(row.open_external),
+      isInDevelopment:
+        Boolean(row.badges?.includes("IN DEVELOPMENT")) ||
+        Boolean(row.categories?.includes("In Development")),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -437,9 +442,20 @@ export default function AdminPage() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, openExternal: e.target.checked }))
                   }
-                  className="accent-[#FF5A1F]"
+                  className="accent-[#F97316]"
                 />
                 <span>เปิดแท็บใหม่ตรงไปเว็บผู้พัฒนา (ไม่ฝัง iframe)</span>
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={form.isInDevelopment}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, isInDevelopment: e.target.checked }))
+                  }
+                  className="accent-[#F97316]"
+                />
+                <span>อยู่ระหว่างพัฒนา (IN DEVELOPMENT / Wishlist)</span>
               </label>
             </div>
           </div>

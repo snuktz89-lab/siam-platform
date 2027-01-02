@@ -37,6 +37,9 @@ interface StoreContextValue {
   getLibraryEntry: (gameId: string) => LibraryEntry | undefined;
   addGameToLibrary: (game: Game) => Promise<void>;
   removeGameFromLibrary: (game: Game) => Promise<void>;
+  wishlist: string[];
+  isWishlisted: (gameSlugOrId: string) => boolean;
+  toggleWishlist: (game: Game) => void;
   activeWebGLGame: Game | null;
   openWebGLDemo: (game: Game) => void;
   closeWebGLDemo: () => void;
@@ -52,6 +55,7 @@ interface StoreContextValue {
 }
 
 const STORAGE_KEY = "siam_library_f2p_v1";
+const WISHLIST_STORAGE_KEY = "siam_wishlist_v1";
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
@@ -64,6 +68,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [activeCategory, setActiveCategory] = useState<GameCategory>("All");
   const [catalogGames, setCatalogGames] = useState<Game[]>([]);
   const [library, setLibrary] = useState<LibraryEntry[]>([]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [wishlistHydrated, setWishlistHydrated] = useState(false);
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
@@ -185,6 +191,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [library, hydrated, user]);
 
+  // Hydrate & persist Wishlist in localStorage
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as string[];
+        if (Array.isArray(parsed)) setWishlist(parsed);
+      }
+    } catch {
+      // Ignore storage errors
+    } finally {
+      setWishlistHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!wishlistHydrated) return;
+    try {
+      window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [wishlist, wishlistHydrated]);
+
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
   }, []);
@@ -270,6 +300,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [user]
   );
 
+  const isWishlisted = useCallback(
+    (gameSlugOrId: string) => wishlist.includes(gameSlugOrId),
+    [wishlist]
+  );
+
+  const toggleWishlist = useCallback((game: Game) => {
+    setWishlist((prev) => {
+      const exists = prev.includes(game.slug) || prev.includes(game.id);
+      if (exists) {
+        setToastMessage(`นำ "${game.title}" ออกจาก Wishlist แล้ว`);
+        return prev.filter((item) => item !== game.slug && item !== game.id);
+      }
+      setToastMessage(`เพิ่ม "${game.title}" เข้า Wishlist เรียบร้อยแล้ว`);
+      return [game.slug, ...prev];
+    });
+  }, []);
+
   const openWebGLDemo = useCallback((game: Game) => {
     if (
       game.openExternal &&
@@ -322,6 +369,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       getLibraryEntry,
       addGameToLibrary,
       removeGameFromLibrary,
+      wishlist,
+      isWishlisted,
+      toggleWishlist,
       activeWebGLGame,
       openWebGLDemo,
       closeWebGLDemo,
@@ -351,6 +401,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       getLibraryEntry,
       addGameToLibrary,
       removeGameFromLibrary,
+      wishlist,
+      isWishlisted,
+      toggleWishlist,
       activeWebGLGame,
       openWebGLDemo,
       closeWebGLDemo,
@@ -372,7 +425,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 right-4 z-[90] flex items-center gap-2.5 rounded-[2px] border-l-2 border-[#FF5A1F] bg-[#121215] px-4 py-2.5 text-sm text-[#FAFAFA] shadow-2xl shadow-black/80"
+          className="fixed bottom-4 right-4 z-[90] flex items-center gap-2.5 rounded-[2px] border-l-2 border-[#F97316] bg-[#121215] px-4 py-2.5 text-sm text-[#FAFAFA] shadow-2xl shadow-black/80"
         >
           <span>{toastMessage}</span>
         </div>

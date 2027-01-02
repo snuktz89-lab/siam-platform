@@ -3,18 +3,58 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, Menu, X, LogIn, LogOut, Shield } from "lucide-react";
+import {
+  Search,
+  Menu,
+  X,
+  LogIn,
+  LogOut,
+  Shield,
+  Users,
+  Newspaper,
+  Download,
+  BookOpen,
+  MessageSquare,
+} from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { isAdminEmail } from "@/lib/admin";
 import type { GameCategory } from "@/types/game";
 
 interface NavItem {
-  id: "home" | "webgl" | "demo" | "library" | "submit";
+  id: "home" | "webgl" | "ai" | "indev" | "library" | "submit";
   href: string;
   label: string;
   category?: GameCategory;
   count?: number;
 }
+
+const UNDER_CONSTRUCTION_SUBLINKS = [
+  {
+    label: "ชุมชน",
+    href: "/under-construction?feature=ชุมชนผู้เล่นและนักพัฒนา",
+    icon: Users,
+  },
+  {
+    label: "ข่าวสาร",
+    href: "/under-construction?feature=ข่าวสารและอัปเดตเกมไทย",
+    icon: Newspaper,
+  },
+  {
+    label: "ดาวน์โหลด Launcher",
+    href: "/under-construction?feature=SIAM Desktop Launcher",
+    icon: Download,
+  },
+  {
+    label: "คู่มือนักพัฒนา",
+    href: "/under-construction?feature=คู่มือนักพัฒนาและ SDK",
+    icon: BookOpen,
+  },
+  {
+    label: "หน้ารีวิวรวม",
+    href: "/under-construction?feature=ศูนย์รวมรีวิวผู้เล่น",
+    icon: MessageSquare,
+  },
+];
 
 function NavbarInner() {
   const pathname = usePathname();
@@ -36,16 +76,18 @@ function NavbarInner() {
 
   const categoryParam = searchParams.get("category");
 
-  // Clear optimistic pending indicator once navigation completes
   useEffect(() => {
     setPendingNavId(null);
   }, [pathname, categoryParam]);
 
-  // Keep activeCategory synced when arriving via URL / browser back-forward
   useEffect(() => {
     if (pathname !== "/") return;
     if (categoryParam === "WebGL Demo") {
       setActiveCategory("WebGL Demo");
+    } else if (categoryParam === "AI-Assisted") {
+      setActiveCategory("AI-Assisted");
+    } else if (categoryParam === "In Development") {
+      setActiveCategory("In Development");
     } else if (categoryParam === "Demo" || categoryParam === "Free") {
       setActiveCategory("Free");
     } else if (!categoryParam) {
@@ -71,10 +113,16 @@ function NavbarInner() {
       category: "WebGL Demo",
     },
     {
-      id: "demo",
-      href: "/?category=Demo",
-      label: "เกมเดโม",
-      category: "Free",
+      id: "ai",
+      href: "/?category=AI-Assisted",
+      label: "เกม AI",
+      category: "AI-Assisted",
+    },
+    {
+      id: "indev",
+      href: "/?category=In+Development",
+      label: "อยู่ระหว่างพัฒนา",
+      category: "In Development",
     },
     { id: "library", href: "/library", label: "คลังเกม", count: library.length },
     { id: "submit", href: "/submit", label: "ส่งเกม" },
@@ -86,23 +134,24 @@ function NavbarInner() {
   ) => {
     setMobileMenuOpen(false);
 
-    // Same-page Home tab switch: 0ms instant React state + silent URL update (no server round-trip)
     if (item.category && pathname === "/") {
       e.preventDefault();
       setPendingNavId(null);
       setActiveCategory(item.category);
       window.history.replaceState(null, "", item.href);
+      if (item.category === "In Development") {
+        const el = document.getElementById("in-development-section");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
       return;
     }
 
-    // Same-page non-category tab (e.g., already on /library or /submit): no-op
     if (!item.category && pathname === item.href) {
       e.preventDefault();
       setPendingNavId(null);
       return;
     }
 
-    // Cross-route switch: snap active underline immediately on mouse click (0ms optimistic feedback)
     setPendingNavId(item.id);
     if (item.category) {
       setActiveCategory(item.category);
@@ -118,8 +167,10 @@ function NavbarInner() {
         return pathname === "/" && activeCategory === "All";
       case "webgl":
         return pathname === "/" && activeCategory === "WebGL Demo";
-      case "demo":
-        return pathname === "/" && activeCategory === "Free";
+      case "ai":
+        return pathname === "/" && activeCategory === "AI-Assisted";
+      case "indev":
+        return pathname === "/" && activeCategory === "In Development";
       case "library":
         return pathname === "/library";
       case "submit":
@@ -129,9 +180,10 @@ function NavbarInner() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#27272A] bg-[#09090B]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Left: Heavy Minimal Wordmark + Primary Nav */}
-        <div className="flex h-full items-center gap-7">
+      {/* Primary Top Bar */}
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        {/* Left: SIAM Brand + Primary Storefront Nav */}
+        <div className="flex h-full min-w-0 items-center gap-5 xl:gap-6">
           <Link
             href="/"
             onClick={(e) => {
@@ -154,13 +206,16 @@ function NavbarInner() {
               aria-hidden="true"
               className="h-6 w-6 shrink-0 object-contain transition-opacity group-hover:opacity-90"
             />
-            <span className="text-[21px] font-extrabold uppercase tracking-[0.24em] text-[#FF5A1F] transition-colors group-hover:text-[#E04810]">
+            <span className="text-[20px] font-extrabold uppercase tracking-[0.24em] text-[#F97316] transition-colors group-hover:text-[#EA580C]">
               SIAM
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="เมนูหลัก">
+          {/* Desktop Primary Navigation */}
+          <nav
+            className="hidden h-full items-center gap-0.5 xl:flex"
+            aria-label="เมนูหลัก"
+          >
             {navItems.map((item) => {
               const isActive = isNavItemActive(item.id);
               return (
@@ -169,7 +224,7 @@ function NavbarInner() {
                   href={item.href}
                   prefetch={true}
                   onClick={(e) => handleNavClick(e, item)}
-                  className={`relative flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors duration-75 ${
+                  className={`relative flex h-full shrink-0 items-center gap-1.5 px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-75 ${
                     isActive
                       ? "text-[#FAFAFA]"
                       : "text-[#A1A1AA] hover:text-[#FAFAFA]"
@@ -179,14 +234,14 @@ function NavbarInner() {
                   {typeof item.count === "number" && item.count > 0 && (
                     <span
                       className={`text-[11px] font-semibold tabular-nums ${
-                        isActive ? "text-[#FF5A1F]" : "text-[#A1A1AA]"
+                        isActive ? "text-[#F97316]" : "text-[#A1A1AA]"
                       }`}
                     >
                       ({item.count})
                     </span>
                   )}
                   {isActive && (
-                    <span className="absolute inset-x-2 bottom-0 h-[2px] bg-[#FF5A1F]" />
+                    <span className="absolute inset-x-2 bottom-0 h-[2px] bg-[#F97316]" />
                   )}
                 </Link>
               );
@@ -195,11 +250,11 @@ function NavbarInner() {
         </div>
 
         {/* Right: Search + Auth */}
-        <div className="flex flex-1 items-center justify-end gap-2.5">
+        <div className="flex flex-1 items-center justify-end gap-2">
           {/* Desktop Search Bar */}
           <form
             onSubmit={handleSearchSubmit}
-            className="relative hidden w-full max-w-[260px] md:block lg:max-w-[280px]"
+            className="relative hidden w-full max-w-[220px] md:block lg:max-w-[250px]"
           >
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A1A1AA]" />
             <input
@@ -208,7 +263,7 @@ function NavbarInner() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ค้นหาเกม, สตูดิโอ..."
               aria-label="ค้นหาเกม"
-              className="h-8 w-full rounded-[2px] border border-[#27272A] bg-[#121215] pl-8 pr-7 text-xs text-[#FAFAFA] placeholder-[#A1A1AA]/75 transition-colors focus:border-[#52525B] focus:bg-[#18181B] focus:outline-none"
+              className="h-8 w-full rounded-[2px] border border-[#27272A] bg-[#121215] pl-8 pr-7 text-xs text-[#FAFAFA] placeholder-[#A1A1AA]/75 transition-colors focus:border-[#F97316] focus:bg-[#18181B] focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -229,12 +284,12 @@ function NavbarInner() {
                 <button
                   type="button"
                   onClick={() => setProfileMenuOpen((v) => !v)}
-                  className="flex h-8 items-center gap-2 rounded-[2px] border border-[#27272A] bg-[#121215] px-2 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181C]"
+                  className="flex h-8 items-center gap-2 rounded-[2px] border border-[#27272A] bg-[#121215] px-2 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#F97316]/60 hover:bg-[#18181C]"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#FF5A1F] text-[10px] font-bold text-[#09090B]">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#F97316] text-[10px] font-bold text-[#09090B]">
                     {user.avatarInitials}
                   </span>
-                  <span className="hidden max-w-[110px] truncate sm:inline">
+                  <span className="hidden max-w-[100px] truncate sm:inline">
                     {user.displayName}
                   </span>
                 </button>
@@ -270,7 +325,7 @@ function NavbarInner() {
                         <Link
                           href="/admin"
                           onClick={() => setProfileMenuOpen(false)}
-                          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#FF5A1F] hover:bg-[#1F1F23]"
+                          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#F97316] hover:bg-[#1F1F23]"
                         >
                           <Shield className="h-3.5 w-3.5" />
                           <span>จัดการเกม (Admin)</span>
@@ -295,59 +350,64 @@ function NavbarInner() {
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-[#27272A] bg-[#121215] px-3 text-xs font-semibold text-[#FAFAFA] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-[#27272A] bg-[#121215] px-3 text-xs font-semibold text-[#FAFAFA] transition-colors hover:border-[#F97316] hover:text-[#F97316]"
               >
-                <LogIn className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                <LogIn className="h-3.5 w-3.5 text-[#F97316]" />
                 <span>เข้าสู่ระบบ</span>
               </button>
             )}
           </div>
 
-          {/* Mobile Hamburger */}
+          {/* Mobile / Tablet Hamburger */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="เปิดเมนูนำทาง"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] bg-[#121215] text-[#FAFAFA] hover:bg-[#1F1F23] lg:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] bg-[#121215] text-[#FAFAFA] hover:bg-[#1F1F23] xl:hidden"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Compact Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="border-t border-[#27272A] bg-[#09090B] px-4 py-3 lg:hidden">
-          <div className="mb-2.5 flex items-center justify-between">
-            <Link
-              href="/"
-              onClick={() => {
-                setSearchQuery("");
-                setMobileMenuOpen(false);
-              }}
-              className="flex items-center gap-2"
-            >
-              <img
-                src="/images/siam-mark.png"
-                alt=""
-                aria-hidden="true"
-                className="h-5 w-5 shrink-0 object-contain"
-              />
-              <span className="text-sm font-extrabold uppercase tracking-[0.24em] text-[#FF5A1F]">
-                SIAM
-              </span>
-            </Link>
-            <span className="text-[11px] text-[#71717A]">เมนู</span>
+      {/* Steam-style Secondary Storefront Utility Bar */}
+      <div className="border-t border-[#1E1E24] bg-[#101014]">
+        <div className="no-scrollbar mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 overflow-x-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-4 text-[11px] font-medium whitespace-nowrap">
+            {UNDER_CONSTRUCTION_SUBLINKS.map((sub) => {
+              const Icon = sub.icon;
+              return (
+                <Link
+                  key={sub.label}
+                  href={sub.href}
+                  className="inline-flex items-center gap-1.5 text-[#A1A1AA] transition-colors hover:text-[#F97316]"
+                >
+                  <Icon className="h-3 w-3 text-[#71717A]" />
+                  <span>{sub.label}</span>
+                </Link>
+              );
+            })}
           </div>
+          <Link
+            href="/terms"
+            className="hidden shrink-0 text-[11px] text-[#71717A] transition-colors hover:text-[#FAFAFA] md:inline-block"
+          >
+            0% GP Beta · นโยบายคุ้มครองนักพัฒนา
+          </Link>
+        </div>
+      </div>
 
-          <form onSubmit={handleSearchSubmit} className="relative mb-2.5">
+      {/* Compact Mobile / Tablet Drawer */}
+      {mobileMenuOpen && (
+        <div className="border-t border-[#27272A] bg-[#09090B] px-4 py-3 xl:hidden">
+          <form onSubmit={handleSearchSubmit} className="relative mb-2.5 md:hidden">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A1A1AA]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ค้นหาเกม, สตูดิโอ..."
-              className="h-8 w-full rounded-[2px] border border-[#27272A] bg-[#121215] pl-8 pr-3 text-xs text-[#FAFAFA] placeholder-[#A1A1AA] focus:border-[#52525B] focus:outline-none"
+              className="h-8 w-full rounded-[2px] border border-[#27272A] bg-[#121215] pl-8 pr-3 text-xs text-[#FAFAFA] placeholder-[#A1A1AA] focus:border-[#F97316] focus:outline-none"
             />
           </form>
 
@@ -362,7 +422,7 @@ function NavbarInner() {
                   onClick={(e) => handleNavClick(e, item)}
                   className={`flex items-center justify-between py-2 pl-2.5 pr-1 text-sm font-medium ${
                     isActive
-                      ? "border-l-2 border-[#FF5A1F] text-[#FAFAFA]"
+                      ? "border-l-2 border-[#F97316] text-[#FAFAFA]"
                       : "border-l-2 border-transparent text-[#A1A1AA] hover:text-[#FAFAFA]"
                   }`}
                 >
@@ -370,7 +430,7 @@ function NavbarInner() {
                   {typeof item.count === "number" && item.count > 0 && (
                     <span
                       className={`text-xs tabular-nums ${
-                        isActive ? "text-[#FF5A1F]" : "text-[#A1A1AA]"
+                        isActive ? "text-[#F97316]" : "text-[#A1A1AA]"
                       }`}
                     >
                       ({item.count})
@@ -386,7 +446,7 @@ function NavbarInner() {
                   <Link
                     href="/admin"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-1.5 py-1.5 text-xs font-semibold text-[#FF5A1F]"
+                    className="flex items-center gap-1.5 py-1.5 text-xs font-semibold text-[#F97316]"
                   >
                     <Shield className="h-3.5 w-3.5" />
                     <span>จัดการเกม (Admin)</span>
@@ -394,7 +454,7 @@ function NavbarInner() {
                 )}
                 <div className="flex items-center justify-between py-1">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] bg-[#FF5A1F] text-[10px] font-bold text-[#09090B]">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] bg-[#F97316] text-[10px] font-bold text-[#09090B]">
                       {user.avatarInitials}
                     </span>
                     <span className="truncate text-xs font-medium text-[#FAFAFA]">
@@ -422,9 +482,9 @@ function NavbarInner() {
                     setMobileMenuOpen(false);
                     openAuthModal();
                   }}
-                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[2px] border border-[#27272A] bg-[#121215] text-xs font-semibold text-[#FAFAFA] hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
+                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[2px] border border-[#27272A] bg-[#121215] text-xs font-semibold text-[#FAFAFA] hover:border-[#F97316] hover:text-[#F97316]"
                 >
-                  <LogIn className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                  <LogIn className="h-3.5 w-3.5 text-[#F97316]" />
                   <span>เข้าสู่ระบบ</span>
                 </button>
               </div>
@@ -447,7 +507,7 @@ function NavbarFallback() {
             aria-hidden="true"
             className="h-6 w-6 shrink-0 object-contain"
           />
-          <span className="text-[21px] font-extrabold uppercase tracking-[0.24em] text-[#FF5A1F]">
+          <span className="text-[20px] font-extrabold uppercase tracking-[0.24em] text-[#F97316]">
             SIAM
           </span>
         </Link>

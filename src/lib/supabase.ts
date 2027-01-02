@@ -1,6 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { MOCK_GAMES } from "@/data/mockGames";
+import { MOCK_GAMES, UPCOMING_IN_DEV_SPOTLIGHT } from "@/data/mockGames";
 import type {
   AuthUser,
   Game,
@@ -113,6 +113,7 @@ const VALID_BADGES = new Set<GameBadge>([
   "NEW",
   "AI-ASSISTED",
   "EARLY ACCESS",
+  "IN DEVELOPMENT",
 ]);
 
 const VALID_GAME_CATEGORIES = new Set<Exclude<GameCategory, "All">>([
@@ -120,6 +121,7 @@ const VALID_GAME_CATEGORIES = new Set<Exclude<GameCategory, "All">>([
   "Action",
   "Dark Fantasy",
   "AI-Assisted",
+  "In Development",
   "Free",
 ]);
 
@@ -222,9 +224,12 @@ export function mapSupabaseGameRow(row: SupabasePublicGameRow): Game {
     hasWebGLDemo: row.has_webgl_demo ?? true,
     webglDemoUrl: playUrl || `#interactive-webgl-${row.slug}`,
     openExternal: Boolean(row.open_external),
-    webglThemeAccent: "#FF5A1F",
+    webglThemeAccent: "#F97316",
     isFeatured: Boolean(row.is_featured),
     isAIAssisted: Boolean(row.is_ai_assisted),
+    isInDevelopment:
+      badges.includes("IN DEVELOPMENT") ||
+      categories.includes("In Development"),
     rating: 5.0,
     reviewCount: 0,
     systemRequirements: {
@@ -312,10 +317,23 @@ export async function fetchApprovedGamesFromSupabase(): Promise<Game[]> {
  * fake demo games are completely hidden.
  */
 export async function getMergedApprovedGames(): Promise<Game[]> {
-  if (!supabaseConfig.isConfigured) return MOCK_GAMES;
+  if (!supabaseConfig.isConfigured) {
+    return [...MOCK_GAMES, ...UPCOMING_IN_DEV_SPOTLIGHT];
+  }
   const liveGames = await fetchApprovedGamesFromSupabase();
-  if (liveGames.length > 0) return liveGames;
-  return MOCK_GAMES;
+  if (liveGames.length > 0) {
+    const existingSlugs = new Set(liveGames.map((g) => g.slug.toLowerCase()));
+    const existingTitles = new Set(
+      liveGames.map((g) => g.title.trim().toLowerCase())
+    );
+    const extras = UPCOMING_IN_DEV_SPOTLIGHT.filter(
+      (g) =>
+        !existingSlugs.has(g.slug.toLowerCase()) &&
+        !existingTitles.has(g.title.trim().toLowerCase())
+    );
+    return [...liveGames, ...extras];
+  }
+  return [...MOCK_GAMES, ...UPCOMING_IN_DEV_SPOTLIGHT];
 }
 
 export interface SupabaseLibraryOrder {

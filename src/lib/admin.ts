@@ -25,6 +25,8 @@ export interface AdminGameRecord {
   is_ai_assisted: boolean;
   is_featured: boolean;
   open_external: boolean;
+  badges?: string[] | null;
+  categories?: string[] | null;
   created_at: string;
   contact_info?: string;
 }
@@ -42,6 +44,7 @@ export interface AdminGameFormInput {
   isAiAssisted: boolean;
   isFeatured: boolean;
   openExternal: boolean;
+  isInDevelopment?: boolean;
 }
 
 // Explicit column list (excludes revoked private columns `file_key` and `contact_info`)
@@ -61,6 +64,8 @@ const ADMIN_GAME_SELECT = [
   "is_ai_assisted",
   "is_featured",
   "open_external",
+  "badges",
+  "categories",
   "created_at",
 ].join(",");
 
@@ -216,11 +221,17 @@ export async function saveAdminGame(input: AdminGameFormInput): Promise<{
       ? `${description.slice(0, 137)}...`
       : description || "เกมอินดี้ฝีมือคนไทย เล่นฟรีบนเบราว์เซอร์ผ่านพอร์ทัล SIAM";
 
-  const badges = ["THAI DEV", "WebGL", "NEW"];
+  const badges = ["THAI DEV", "WebGL"];
+  if (input.isInDevelopment) {
+    badges.push("IN DEVELOPMENT");
+  } else {
+    badges.push("NEW");
+  }
   if (input.isAiAssisted) badges.push("AI-ASSISTED");
 
   const categories = ["WebGL Demo", "Free"];
   if (input.isAiAssisted) categories.push("AI-Assisted");
+  if (input.isInDevelopment) categories.push("In Development");
 
   const payload = {
     title,

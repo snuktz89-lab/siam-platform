@@ -15,7 +15,7 @@ export function GameBadgePill({ badge, size = "sm" }: GameBadgePillProps) {
     case "NEW":
       return (
         <span
-          className={`inline-flex items-center rounded-[2px] bg-[#FF5A1F] font-bold uppercase tracking-wider text-[#09090B] ${sizeClass}`}
+          className={`inline-flex items-center rounded-[2px] bg-[#F97316] font-bold uppercase tracking-wider text-[#09090B] ${sizeClass}`}
         >
           NEW
         </span>
@@ -23,7 +23,7 @@ export function GameBadgePill({ badge, size = "sm" }: GameBadgePillProps) {
     case "THAI DEV":
       return (
         <span
-          className={`inline-flex items-center rounded-[2px] bg-[#09090B]/88 font-semibold uppercase tracking-wider text-[#FF5A1F] ${sizeClass}`}
+          className={`inline-flex items-center rounded-[2px] bg-[#09090B]/90 font-semibold uppercase tracking-wider text-[#F97316] ${sizeClass}`}
         >
           THAI DEV
         </span>
@@ -31,17 +31,25 @@ export function GameBadgePill({ badge, size = "sm" }: GameBadgePillProps) {
     case "WebGL":
       return (
         <span
-          className={`inline-flex items-center rounded-[2px] bg-[#09090B]/88 font-semibold uppercase tracking-wider text-[#FAFAFA] ${sizeClass}`}
+          className={`inline-flex items-center rounded-[2px] bg-[#09090B]/90 font-semibold uppercase tracking-wider text-[#FAFAFA] ${sizeClass}`}
         >
-          WebGL
+          WEBGL
         </span>
       );
     case "AI-ASSISTED":
       return (
         <span
-          className={`inline-flex items-center rounded-[2px] bg-[#09090B]/88 font-medium uppercase tracking-wider text-[#A1A1AA] ${sizeClass}`}
+          className={`inline-flex items-center rounded-[2px] border border-[#F97316]/35 bg-[#09090B]/90 font-semibold uppercase tracking-wider text-[#FDBA74] ${sizeClass}`}
         >
           AI-ASSISTED
+        </span>
+      );
+    case "IN DEVELOPMENT":
+      return (
+        <span
+          className={`inline-flex items-center rounded-[2px] border border-[#F97316]/50 bg-[#F97316]/15 font-bold uppercase tracking-wider text-[#F97316] ${sizeClass}`}
+        >
+          IN DEVELOPMENT
         </span>
       );
     case "EARLY ACCESS":

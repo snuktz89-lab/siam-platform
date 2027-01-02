@@ -3,10 +3,74 @@ import type { Game, GameCategory, LibraryEntry } from "@/types/game";
 export const CATEGORY_FILTERS: { id: GameCategory; label: string }[] = [
   { id: "All", label: "ทั้งหมด" },
   { id: "WebGL Demo", label: "เกมเล่นบนเว็บ" },
+  { id: "AI-Assisted", label: "เกม AI" },
+  { id: "In Development", label: "อยู่ระหว่างพัฒนา" },
   { id: "Action", label: "Action" },
   { id: "Dark Fantasy", label: "Dark Fantasy" },
-  { id: "AI-Assisted", label: "AI-Assisted" },
-  { id: "Free", label: "เกมเดโม" },
+];
+
+export const UPCOMING_IN_DEV_SPOTLIGHT: Game[] = [
+  {
+    id: "upcoming-loss-of-ayothaya",
+    slug: "loss-of-ayothaya",
+    title: "Loss of Ayothaya",
+    thaiTitle: "สูญสิ้นอโยธยา",
+    tagline:
+      "เกม Action Dark Fantasy ธีมอโยธยาโบราณ ผสานเรื่องราวประวัติศาสตร์และความลี้ลับ กำลังอยู่ในขั้นตอนพัฒนา",
+    description:
+      "Loss of Ayothaya (สูญสิ้นอโยธยา) เป็นโปรเจกต์เกมอินดี้ไทยแนว Action Dark Fantasy ที่ถ่ายทอดบรรยากาศโบราณสถานและตำนานแห่งกรุงศรีอยุธยา ปัจจุบันอยู่ระหว่างการพัฒนาและทดสอบระบบการต่อสู้ สามารถกดเพิ่มเข้า Wishlist เพื่อติดตามความคืบหน้าและวันเปิดให้ทดลองเล่นบน SIAM",
+    highlights: [
+      "งานภาพและบรรยากาศอโยธยายุคมืด ฝีมือนักพัฒนาเกมไทย",
+      "กำลังพัฒนาอย่างต่อเนื่อง — กดเพิ่มเข้า Wishlist เพื่อติดตามอัปเดตล่าสุด",
+      "เตรียมเปิดให้ทดลองเล่นเดโมบนพอร์ทัล SIAM เร็วๆ นี้",
+    ],
+    developer: "SIAM Indie Spotlight",
+    developerLocation: "ประเทศไทย",
+    releaseDate: "กำลังพัฒนา (TBA)",
+    fileSize: "In Development",
+    platforms: ["Windows", "WebGL"],
+    categories: ["In Development", "Dark Fantasy", "Action"],
+    badges: ["THAI DEV", "IN DEVELOPMENT"],
+    priceTHB: 0,
+    hasInGamePurchases: false,
+    coverImage: "/images/games/ayutthaya-echoes.jpg",
+    bannerImage: "/images/games/ayutthaya-echoes.jpg",
+    screenshots: [
+      {
+        id: "loa-1",
+        url: "/images/games/ayutthaya-echoes.jpg",
+        caption: "Loss of Ayothaya — ภาพแนวคิดโบราณสถานอโยธยา",
+      },
+      {
+        id: "loa-2",
+        url: "/images/games/krung-thep-eclipse.jpg",
+        caption: "บรรยากาศฉากต่อสู้กลางคืน (ภาพแนวคิดช่วงพัฒนา)",
+      },
+    ],
+    hasWebGLDemo: false,
+    isFeatured: false,
+    isAIAssisted: false,
+    isInDevelopment: true,
+    rating: 5.0,
+    reviewCount: 0,
+    systemRequirements: {
+      minimum: {
+        os: "กำลังสรุปสเปกขั้นต่ำช่วง Beta",
+        processor: "TBA",
+        memory: "TBA",
+        graphics: "TBA",
+        storage: "TBA",
+      },
+      recommended: {
+        os: "กำลังสรุปสเปกแนะนำช่วง Beta",
+        processor: "TBA",
+        memory: "TBA",
+        graphics: "TBA",
+        storage: "TBA",
+      },
+    },
+    reviews: [],
+  },
 ];
 
 export const INITIAL_LIBRARY: LibraryEntry[] = [

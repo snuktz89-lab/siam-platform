@@ -5,8 +5,8 @@
   --color-surface: #121215;
   --color-surface-hover: #18181C;
   --color-border-subtle: #27272A;
-  --color-accent-orange: #FF5A1F;
-  --color-accent-orange-hover: #E04810;
+  --color-accent-orange: #F97316;
+  --color-accent-orange-hover: #EA580C;
   --color-text-primary: #FAFAFA;
   --color-text-secondary: #A1A1AA;
 
@@ -18,8 +18,8 @@
   --bg-primary: #09090B;
   --surface: #121215;
   --border-subtle: #27272A;
-  --accent-orange: #FF5A1F;
-  --accent-orange-hover: #E04810;
+  --accent-orange: #F97316;
+  --accent-orange-hover: #EA580C;
   --text-primary: #FAFAFA;
   --text-secondary: #A1A1AA;
 }

@@ -1,4 +1,10 @@
-export type GameBadge = "WebGL" | "THAI DEV" | "NEW" | "AI-ASSISTED" | "EARLY ACCESS";
+export type GameBadge =
+  | "WebGL"
+  | "THAI DEV"
+  | "NEW"
+  | "AI-ASSISTED"
+  | "EARLY ACCESS"
+  | "IN DEVELOPMENT";
 
 export type GameCategory =
   | "All"
@@ -6,6 +12,7 @@ export type GameCategory =
   | "Action"
   | "Dark Fantasy"
   | "AI-Assisted"
+  | "In Development"
   | "Free";
 
 export type Platform = "Windows" | "WebGL" | "macOS";
@@ -66,6 +73,7 @@ export interface Game {
   downloadUrl?: string;
   isFeatured?: boolean;
   isAIAssisted?: boolean;
+  isInDevelopment?: boolean;
   aiDisclosure?: string;
   rating: number;
   reviewCount: number;
